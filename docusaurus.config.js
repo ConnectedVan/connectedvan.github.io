@@ -1,7 +1,6 @@
 // @ts-check
 // `@type` JSDoc annotations allow editor autocompletion and type checking
 // (when paired with `@ts-check`).
-// There are various equivalent ways to declare your Docusaurus config.
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
@@ -11,7 +10,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'ConnectedVan',
-  tagline: 'Open-source hardware for vanlife automation',
+  tagline: 'Open-source hardware modules & Home Assistant integrations for smart vans, RVs, and boats',
   favicon: 'img/favicon.ico',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -20,21 +19,18 @@ const config = {
   },
 
   // Set the production url of your site here
-  url: 'https://connectedvan.github.io',
+  url: 'https://connected-van.com',
   // Set the /<baseUrl>/ pathname of your site.
   baseUrl: '/',
 
   // GitHub pages deployment config.
-  organizationName: 'connectedvan', // Your GitHub organization
-  projectName: 'connectedvan.github.io', // Your repository name
+  organizationName: 'ConnectedVan',
+  projectName: 'connectedvan.github.io',
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
 
   onBrokenLinks: 'throw',
 
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],
@@ -47,10 +43,6 @@ const config = {
       ({
         docs: {
           sidebarPath: './sidebars.js',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
         },
         blog: false,
 
@@ -61,18 +53,10 @@ const config = {
     ],
   ],
 
-  scripts: [
-    {
-      src: 'https://unpkg.com/esp-web-tools@10/dist/web/install-button.js',
-      type: 'module',
-    },
-  ],
-
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      // Replace with your project's social card
-      image: 'img/docusaurus-social-card.jpg',
+      image: 'img/CVan-icon_v3.0 200px.png',
       colorMode: {
         respectPrefersColorScheme: true,
       },
@@ -80,10 +64,9 @@ const config = {
         title: 'ConnectedVan',
         logo: {
           alt: 'ConnectedVan Logo',
-          src: 'img/logo.svg', 
+          src: 'img/logo.svg',
         },
         items: [
-          // The new sleek Dropdown Menu
           {
             type: 'dropdown',
             label: 'Documentation',
@@ -95,13 +78,16 @@ const config = {
               },
               {
                 label: 'Hardware Modules',
-                to: '/docs/category/hardware-modules', // This works perfectly because of your _category_.json file!
+                to: '/docs/category/hardware-modules',
+              },
+              {
+                label: 'Home Assistant Integrations',
+                to: '/docs/category/home-assistant-integrations',
               },
             ],
           },
-          // Your GitHub Link
           {
-            href: 'https://github.com/connectedvan',
+            href: 'https://github.com/ConnectedVan',
             label: 'GitHub',
             position: 'right',
           },
@@ -111,11 +97,32 @@ const config = {
         style: 'dark',
         links: [
           {
-            title: 'Docs',
+            title: 'Documentation',
             items: [
               {
-                label: 'Hardware Documentation',
+                label: 'Ecosystem Overview',
+                to: '/docs/',
+              },
+              {
+                label: 'Hardware Modules',
+                to: '/docs/category/hardware-modules',
+              },
+              {
+                label: 'Home Assistant Integrations',
+                to: '/docs/category/home-assistant-integrations',
+              },
+            ],
+          },
+          {
+            title: 'Projects',
+            items: [
+              {
+                label: 'Autoterm Heater Module',
                 to: '/docs/hardware-modules/autoterm-heater',
+              },
+              {
+                label: 'Teltonika RutOS Manager',
+                to: '/docs/home-assistant-integrations/teltonika-rutos-manager',
               },
             ],
           },
@@ -123,8 +130,12 @@ const config = {
             title: 'Community',
             items: [
               {
-                label: 'GitHub Repository',
-                href: 'https://github.com/connectedvan',
+                label: 'GitHub Organization',
+                href: 'https://github.com/ConnectedVan',
+              },
+              {
+                label: 'Teltonika RutOS Manager (GitHub)',
+                href: 'https://github.com/ConnectedVan/ha-teltonika-rutos-manager',
               },
             ],
           },

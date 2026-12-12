@@ -1,41 +1,26 @@
-# Website
+# ConnectedVan Documentation
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+Official documentation site for the **ConnectedVan** open-source smart van, RV, and boat ecosystem — hosted at [connected-van.com](https://connected-van.com).
 
-## Installation
-
-```bash
-yarn
-```
+Built with [Docusaurus 3](https://docusaurus.io/).
 
 ## Local Development
 
 ```bash
-yarn start
+npm ci
+npm start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+Starts a local development server with live reload.
 
-## Build
+## Production Build
 
 ```bash
-yarn build
+npm run build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+Generates the static site into `build/` and validates all internal links (`onBrokenLinks: 'throw'`).
 
 ## Deployment
 
-Using SSH:
-
-```bash
-USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+Pushing to `main` automatically builds and publishes the site via GitHub Actions (`.github/workflows/deploy.yml`). The custom domain (`connected-van.com`) is preserved via `static/CNAME`.

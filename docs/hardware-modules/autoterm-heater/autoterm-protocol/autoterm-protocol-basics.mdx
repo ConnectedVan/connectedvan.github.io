@@ -103,7 +103,7 @@ The **Command ID** (Byte 4) determines the function of the packet.
 | ID (Hex) | Name | Direction | Payload Length | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | **0x01** | **Start** | Ctrl → Heater | 2 / 6 Bytes | Start Heater (Short/Long format) |
-| **0x02** | **Settings** | Ctrl ↔ Heater | 6 Bytes | Update Config / Read Config |
+| **0x02** | **Settings** | Ctrl ↔ Heater | 0 / 6 Bytes | Update Config / Read Config |
 | **0x03** | **Stop** | Ctrl → Heater | 0 Bytes | Shutdown |
 | **0x04** | **Serial Number** | Ctrl ↔ Heater | 0 / 5 Bytes | Get Serial Number |
 | **0x06** | **SW Version** | Ctrl ↔ Heater | 0 / 5 Bytes | Get Firmware Version |

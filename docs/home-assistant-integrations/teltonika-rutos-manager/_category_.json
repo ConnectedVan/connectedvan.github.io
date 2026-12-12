@@ -1,0 +1,8 @@
+{
+  "label": "Teltonika RutOS Manager",
+  "position": 1,
+  "link": {
+    "type": "doc",
+    "id": "home-assistant-integrations/teltonika-rutos-manager/index"
+  }
+}
