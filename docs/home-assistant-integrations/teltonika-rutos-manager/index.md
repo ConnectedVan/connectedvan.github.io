@@ -65,7 +65,11 @@ Instead of using the router's `admin` account, create a dedicated API user in Ru
 
 ## Installation
 
-### Option 1: HACS *(Recommended)*
+### Option 1: HACS / Marketplace *(Recommended)*
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ConnectedVan&repository=ha-teltonika-rutos-manager&category=integration)
+
+Or add it manually in HACS:
 
 1. Open **HACS** in Home Assistant.
 2. Click the menu (**⋮**) in the top right → **Custom repositories**.
