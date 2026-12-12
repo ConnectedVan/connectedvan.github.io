@@ -128,7 +128,8 @@ Created automatically on GPS-equipped routers:
 | Entity | Domain | Description & Key Attributes |
 | :--- | :--- | :--- |
 | **GPS Location** | `device_tracker` | Plots the router on Home Assistant's Map (`fix_live`, `altitude_m`, `satellites`) |
-| **GPS Fix Status** | `sensor` | Validated fix state (`Fix`, `2D Fix`, `3D Fix`, or `No Fix`) — requires `>= 3` satellites and fix age `<= 90 s` so stale cached fixes are caught if the GPS antenna is disconnected |
+| **GPS Enabled** | `switch` | Enables or disables the router's GNSS/GPS service (`Services → GPS → General`) for power saving or privacy |
+| **GPS Fix Status** | `sensor` | Validated fix state (`Fix`, `2D Fix`, `3D Fix`, or `No Fix`) — requires `>= 3` satellites, drops immediately to `No Fix` when GNSS is disabled, and detects lost signal after **3 consecutive polls with an unchanged fix timestamp** or a **30 s timeout** |
 | **GPS Auto-Update Home Zone** | `switch` | OFF by default. When ON, updates Home Assistant's Home Zone (`latitude`, `longitude`, and `elevation` rounded to 10 m) whenever you move `>= 100 m` or elevation shifts `>= 20 m` (`ha_home_latitude`, `ha_home_longitude`, `ha_home_elevation_m`) |
 | **GPS Distance from Home Base** | `sensor` | Great-circle distance in `km` from your configured Home Base (`home_base_latitude`, `home_base_longitude`, `home_base_source`) |
 | **GPS Latitude / Longitude / Altitude / Accuracy / Heading / Satellites / Speed** | `sensor` | Individual GPS telemetry sensors |
