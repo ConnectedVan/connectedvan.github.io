@@ -35,7 +35,7 @@ Every single-router card shares the same base configuration options (all configu
 | `device_id` | `string` | *(auto-detect)* | Home Assistant device ID selected by the Visual Card Editor dropdown. |
 | `device` | `string` | *(auto-detect)* | Optional case-insensitive YAML device filter (matches router name or model, e.g., `Main Router` or `RUTM10`). |
 
-:::tip Tip: Visual Editor vs. YAML
+:::tip[Visual Editor vs. YAML]
 When you add a card from **+ Add Card**, the **Router Device** dropdown automatically lists all routers configured in **Teltonika RutOS Manager** and saves `device_id`. When copying YAML examples below, you can use `device: "Main Router"` (or omit `device` completely in single-router setups to auto-detect).
 :::
 
@@ -89,7 +89,7 @@ Complete hotspot / campground Wi-Fi client manager with dual-band (5 GHz + 2.4 G
 
 - **Key Features:** Current SSID, signal bars, link speed, band & encryption readout; one-tap **Scan**, **Disconnect**, and **Forget** buttons; interactive available networks picker with signal bars, band tags, lock icons, inline password entry (RAM-only via `teltonika_rutos.wifi_connect`), and **+ Hidden SSID** support; **Captive Portal** detection banner with one-tap login button; and **Band Priority** controls for `Wi-Fi 5 GHz` / `Wi-Fi 2.4 GHz`.
 
-:::tip Captive Portal Setup
+:::tip[Captive Portal Setup]
 If public hotspot login pages fail to open behind your router(s), see the step-by-step [Wi-Fi Catcher & Captive Portal Setup](./rutos-wifi-captive-portal-guide.md) guide.
 :::
 
@@ -230,7 +230,7 @@ Privacy-safe chat-style SMS inbox and quick-send composer.
 - **Privacy-First Architecture:** Message contents and sender numbers are **never** stored in Home Assistant states or Recorder history. The card fetches messages on demand via the admin-only `teltonika_rutos.get_sms_messages` action and refreshes automatically whenever `SMS Count` changes.
 - **Key Features:** Scrollable message list with sender, timestamp, per-message delete (safe two-tap confirmation), **Delete All** button, and a collapsible **Quick Send SMS** composer.
 
-:::note Admin Access Required
+:::note[Admin Access Required]
 Because reading, sending, and deleting SMS messages use admin-only Home Assistant actions, the SMS Inbox card displays messages and controls only when viewed by a Home Assistant **administrator**. Non-admin users see the message count only.
 :::
 
@@ -349,6 +349,6 @@ sections:
         device: Main Router
 ```
 
-:::tip Single-Router Setup
+:::tip[Single-Router Setup]
 If you only have **one** Teltonika router, simply omit the `device:` and `devices:` lines from the YAML above and every card will automatically bind to your router.
 :::
