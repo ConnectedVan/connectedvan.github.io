@@ -1,15 +1,18 @@
 ---
-sidebar_position: 3
+sidebar_position: 5
 title: Actions, Automations & FAQ
-description: Service action schemas, campervan automation examples, performance tuning, and troubleshooting FAQ for Teltonika RutOS Manager.
+description: Admin service action schemas, campervan automation examples, performance tuning, and troubleshooting FAQ for Teltonika RutOS Manager.
 ---
 
 ## Service Actions
 
-Teltonika RutOS Manager registers four Home Assistant actions (in addition to standard `notify.send_message` via **SMS Notify** entities):
+Teltonika RutOS Manager registers five **admin-only** Home Assistant actions (`async_register_admin_service`, in addition to standard `notify.send_message` via **SMS Notify** entities).
+
+When targeting a specific router via `device_id` or `host`, the integration strictly validates that the target router is loaded and raises a `ServiceValidationError` if it cannot be resolved, ensuring multi-router calls can never accidentally run on the wrong router.
 
 | Action | Parameters | Description |
 | :--- | :--- | :--- |
+| `teltonika_rutos.get_sms_messages` | `limit` *(int, `0` = all)*, `device_id`, `host` | **Returns response:** fetches stored SMS messages (`count`, `messages` with `id`, `sender`, `date`, `message`, `modem_id`) without exposing SMS text in HA states or Recorder |
 | `teltonika_rutos.send_sms` | `phone_number` *(required)*, `message` *(required)*, `device_id`, `modem_id`, `host` | Sends an SMS to any phone number via the router's cellular modem |
 | `teltonika_rutos.delete_sms` | `sms_id` *(single or comma-separated)*, `delete_all` *(bool)*, `device_id`, `modem_id`, `host` | Deletes specific SMS IDs or clears the entire inbox |
 | `teltonika_rutos.wifi_connect` | `ssid`, `password`, `device_id`, `host` | Connects the router in Wi-Fi client (STA) mode on all detected bands without storing the password in state history |
@@ -67,7 +70,17 @@ data:
   password: "secret-password"
 ```
 
-### 4. Promote Starlink or Wi-Fi Catcher to Priority #1
+### 4. Read Stored SMS Messages in a Script (`response_variable`)
+
+```yaml
+action: teltonika_rutos.get_sms_messages
+data:
+  device_id: <your_router_device_id>
+  limit: 10
+response_variable: sms_inbox
+```
+
+### 5. Promote Starlink or Wi-Fi Catcher to Priority #1
 
 ```yaml
 action: teltonika_rutos.set_failover_order
@@ -91,7 +104,7 @@ data:
 
 ### Why does my dual-band Wi-Fi Catcher show two MAC addresses on the campground router?
 
-Teltonika dual-band routers use separate physical radio chips for 2.4 GHz (`radio0`) and 5 GHz (`radio1`). In client (STA) mode, each radio establishes its own independent virtual WAN interface with its own MAC and IP — which is what allows RutOS to run simultaneous dual-band Multi-WAN Failover between 5 GHz and 2.4 GHz.
+Teltonika dual-band routers use separate physical radio chips for 2.4 GHz (`radio0`) and 5 GHz (`radio1`). In client (STA) mode, each radio establishes its own independent virtual WAN interface with its own MAC and IP, which is what allows RutOS to run simultaneous dual-band Multi-WAN Failover between 5 GHz and 2.4 GHz.
 
 ### Why do `Failover 1 - Wi-Fi 5 GHz Status` / `Wi-Fi 2.4 GHz Status` show `Unknown` after pressing Wi-Fi Forget?
 
@@ -108,3 +121,9 @@ If **Home Base latitude** and **Home Base longitude** are left blank in Options,
 ### Why do integer count sensors (Clients, Satellites) show decimals in 5-minute graphs?
 
 Home Assistant's Long-Term Statistics (`SensorStateClass.MEASUREMENT`) store 5-minute and hourly averages (`mean`, `min`, `max`). While individual readings and short-term History graphs are exact integers, the 5-minute mean of an integer count can naturally be a decimal (for example, `3.4` clients).
+
+### Why doesn't a public Wi-Fi Captive Portal login page open behind a dual-router (Main Router + Wi-Fi Catcher) setup?
+
+Public hotspot login pages (campgrounds, cafes, hotels) rely on intercepting local HTTP/DNS requests on the Wi-Fi link. Default RutOS DNS security filters (`Rebind protection`, `Filter private`), Flow Offloading, or an active Cellular Failover link can silently block the login page.
+
+See the complete step-by-step [Wi-Fi Catcher & Captive Portal Setup](./rutos-wifi-captive-portal-guide.md) guide for the exact RutOS WebUI settings on both routers and the recommended sign-in workflow.

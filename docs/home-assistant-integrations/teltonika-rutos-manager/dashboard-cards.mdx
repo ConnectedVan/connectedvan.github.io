@@ -1,0 +1,354 @@
+---
+sidebar_position: 3
+title: Dashboard Cards & Live Demo
+description: Interactive demo, YAML reference, and dashboard examples for all 10 bundled Lovelace custom cards included with Teltonika RutOS Manager.
+---
+
+import RutosCardsDemo from '@site/src/components/RutosCardsDemo';
+
+Starting with **v1.1.0**, **Teltonika RutOS Manager** bundles and automatically registers a complete suite of **10 native-styled Lovelace custom cards**, with no separate HACS frontend download and no manual Lovelace resource entries required.
+
+Simply install the integration, restart Home Assistant, open any dashboard, click **Edit → + Add Card**, and search for **`Teltonika RutOS`**.
+
+- **Zero-Config Auto-Discovery:** Point a card at a router in the **Visual Card Editor** (or leave it on *Auto-detect best router*), and every WAN, SIM, AP, VPN tunnel, Firewall rule, GPS sensor, and SMS entity wires up automatically.
+- **Native Home Assistant Styling:** Uses standard HA theme variables (`--ha-card-background`, `--primary-color`, `--primary-text-color`), matching Light and Dark themes seamlessly.
+- **Clickable History & Native Toasts:** Tap any metric pill, RF value, IP address, or status badge to open Home Assistant's native More-Info history graph. Actions report status through Home Assistant's built-in notification toast.
+- **Multi-Router Ready:** Ideal for both single-router setups and dual-router architectures (for example, a cellular/GPS primary router paired with a dedicated Wi-Fi Catcher router).
+
+---
+
+## Live Interactive Demo
+
+Try all 10 cards right here with live mock data. Toggle WAN/Failover/AP/VPN/Firewall switches, promote a **★ Primary WAN**, scan & connect Wi-Fi networks, switch SIMs, compose or delete SMS messages, simulate a **Captive Portal** or **Firmware Update**, or click any tile on **Network Summary** to jump directly to its card.
+
+<RutosCardsDemo />
+
+---
+
+## Common Card Options
+
+Every single-router card shares the same base configuration options (all configurable in the Visual Card Editor):
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | `string` | *(card default)* | Optional custom card heading. |
+| `device_id` | `string` | *(auto-detect)* | Home Assistant device ID selected by the Visual Card Editor dropdown. |
+| `device` | `string` | *(auto-detect)* | Optional case-insensitive YAML device filter (matches router name or model, e.g., `Main Router` or `RUTM10`). |
+
+:::tip Tip: Visual Editor vs. YAML
+When you add a card from **+ Add Card**, the **Router Device** dropdown automatically lists all routers configured in **Teltonika RutOS Manager** and saves `device_id`. When copying YAML examples below, you can use `device: "Main Router"` (or omit `device` completely in single-router setups to auto-detect).
+:::
+
+---
+
+## Card Reference (All 10 Cards)
+
+### 1. Network Summary (`custom:rutos-summary-card`)
+
+Compact main-dashboard overview designed to sit on your home screen and deep-link straight to your dedicated Network dashboard view.
+
+- **Key Features:** Active WAN header badge, 5-bar cellular & 4-bar Wi-Fi Catcher signal meters, per-AP status list, SIM data limit progress bars, connected clients & VPN status, optional GPS tile, and priority alert banners (**Captive Portal**, **Data Limit Reached**, and privacy-safe **SMS Inbox count**).
+- **Per-Tile Deep-Linking:** When `navigation_path` is set, tapping any tile navigates to that dashboard view, smoothly scrolls directly to the matching RutOS card (or section, such as SIM Data Limits), and briefly highlights it.
+- **Drag-Free Tile Reordering:** Reorder tiles in the Visual Card Editor with `↑` / `↓` buttons or via `tile_order` in YAML.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `navigation_path` | `string` | `""` | Dashboard path to open on tap (e.g., `/lovelace/network`). |
+| `tile_order` | `list` | `["cellular", "wifi_catcher", "aps", "clients", "data_usage", "vpn", "gps"]` | Display order of visible tiles (left → right, top → bottom). |
+| `show_cellular` | `boolean` | `true` | Show Cellular operator, RAT, and 5-bar signal tile. |
+| `show_wifi_catcher` | `boolean` | `true` | Show Wi-Fi Catcher SSID and 4-bar signal tile. |
+| `show_aps` | `boolean` | `true` | Show per-AP ON/OFF status and client counts. |
+| `show_clients` | `boolean` | `true` | Show total connected devices (Wi-Fi + Wired). |
+| `show_data_usage` | `boolean` | `true` | Show SIM data limit progress bars (falls back to Today/Month usage when no limits are configured). |
+| `show_vpn` | `boolean` | `true` | Show active VPN tunnel summary. |
+| `show_gps` | `boolean` | `false` | Show GPS fix status, satellites, and Home Base distance. |
+| `show_alerts` | `boolean` | `true` | Show Captive Portal and Data Limit Reached banners. |
+| `show_sms_alert` | `boolean` | `true` | Show an inbox alert banner when stored SMS count is greater than 0. |
+
+```yaml
+type: custom:rutos-summary-card
+title: Network Summary
+navigation_path: /lovelace/network
+tile_order:
+  - cellular
+  - wifi_catcher
+  - aps
+  - clients
+  - data_usage
+  - vpn
+show_gps: false
+show_alerts: true
+show_sms_alert: true
+```
+
+---
+
+### 2. Wi-Fi Catcher (`custom:rutos-wifi-client-card`)
+
+Complete hotspot / campground Wi-Fi client manager with dual-band (5 GHz + 2.4 GHz) support.
+
+- **Key Features:** Current SSID, signal bars, link speed, band & encryption readout; one-tap **Scan**, **Disconnect**, and **Forget** buttons; interactive available networks picker with signal bars, band tags, lock icons, inline password entry (RAM-only via `teltonika_rutos.wifi_connect`), and **+ Hidden SSID** support; **Captive Portal** detection banner with one-tap login button; and **Band Priority** controls for `Wi-Fi 5 GHz` / `Wi-Fi 2.4 GHz`.
+
+:::tip Captive Portal Setup
+If public hotspot login pages fail to open behind your router(s), see the step-by-step [Wi-Fi Catcher & Captive Portal Setup](./rutos-wifi-captive-portal-guide.md) guide.
+:::
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_band_controls` | `boolean` | `true` | Show 5 GHz / 2.4 GHz band priority (`★`), WAN switches, and IPs. |
+| `expand_scanner` | `boolean` | `false` | Keep the scanned network list expanded even while connected. |
+
+```yaml
+type: custom:rutos-wifi-client-card
+title: Wi-Fi Catcher
+device: Wi-Fi Catcher
+show_band_controls: true
+expand_scanner: false
+```
+
+---
+
+### 3. Internet & Multi-WAN (`custom:rutos-wan-failover-card`)
+
+Priority-sorted Multi-WAN Failover control stack using your exact RutOS WebUI interface names.
+
+- **Key Features:** Active WAN pill in header, status dots (`online`, `standby`, `offline`, `disabled`), one-tap **Primary WAN (`★`)** promotion button, aligned **WAN** and **Failover (FO)** switches, and tap-to-expand rows showing raw link state, interface ID, IPv4, gateway, DNS servers, and IPv6 address.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_wan_switches` | `boolean` | `true` | Show underlying WAN interface power toggles alongside Failover toggles. |
+| `show_reorder` | `boolean` | `true` | Show the **1ST (`★`)** button to promote an interface to Priority #1. |
+
+```yaml
+type: custom:rutos-wan-failover-card
+title: Internet & Multi-WAN
+device: Main Router
+show_wan_switches: true
+show_reorder: true
+```
+
+---
+
+### 4. Cellular, SIMs & Data Limits (`custom:rutos-cellular-card`)
+
+Full cellular modem dashboard combining signal diagnostics, SIM/eSIM switching, roaming controls, usage totals, and per-SIM quota bars.
+
+- **Key Features:** Operator, network type (`4G+`/`5G NSA`), band/CA chips, live download/upload throughput, color-coded **RSRP / RSRQ / RSSI / SINR** quality dots, **Active SIM**, **Primary SIM**, and **eSIM Profile** dropdowns, intuitive **Data Roaming** switches (automatically inverted from RutOS's *Deny data roaming* switch so ON = roaming allowed), Today / Yesterday / This Month / Last Month counters, per-SIM **Data Limit** progress bars with renewal timestamp & one-click **Reset**, and a safe two-tap **Reboot Modem** button.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_sim_controls` | `boolean` | `true` | Show Active SIM, Primary SIM, and eSIM Profile selectors. |
+| `show_roaming_switches` | `boolean` | `true` | Show per-SIM **Data Roaming** switches. |
+| `show_rf_metrics` | `boolean` | `true` | Show RSRP, RSRQ, RSSI, and SINR tiles. |
+| `show_usage` | `boolean` | `true` | Show Today / Yesterday / This Month / Last Month counters. |
+| `show_data_limits` | `boolean` | `true` | Show per-SIM Data Limit progress bars and Reset buttons. |
+| `show_reboot_modem` | `boolean` | `true` | Show the safe two-tap Reboot Modem button. |
+
+```yaml
+type: custom:rutos-cellular-card
+title: Cellular, SIMs & Data
+device: Main Router
+show_sim_controls: true
+show_roaming_switches: true
+show_rf_metrics: true
+show_usage: true
+show_data_limits: true
+show_reboot_modem: true
+```
+
+---
+
+### 5. Wi-Fi & Clients (`custom:rutos-clients-card`)
+
+Controls local Wi-Fi Access Points and displays live connected LAN & Wi-Fi devices.
+
+- **Key Features:** Individual **Wi-Fi AP** switches with frequency band and live client count per AP, plus a collapsible **Connected Devices** drawer with live **All / Wi-Fi / Wired / per-SSID** filter pills, IP addresses, MACs, and Wi-Fi signal strength.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_aps` | `boolean` | `true` | Show Wi-Fi Access Point switches and per-AP client counts. |
+| `show_clients` | `boolean` | `true` | Show the collapsible Connected Devices section. |
+| `clients_expanded` | `boolean` | `false` | Expand the Connected Devices list by default. |
+| `max_clients` | `number` | `12` | Max clients shown before adding a "Show more" toggle (`0` = show all). |
+
+```yaml
+type: custom:rutos-clients-card
+title: Wi-Fi & Clients
+device: Main Router
+show_aps: true
+show_clients: true
+clients_expanded: false
+max_clients: 12
+```
+
+---
+
+### 6. VPN Tunnels (`custom:rutos-vpn-card`)
+
+Dedicated multi-protocol VPN control card supporting **WireGuard**, **OpenVPN**, **Tailscale**, **IPsec**, **SSTP**, and **ZeroTier**.
+
+- **Key Features:** Auto-discovers every configured tunnel, showing live status (`up`/`down`/`connecting`), toggle switch, one-tap **Reconnect** button, and optional tunnel IP, RX/TX traffic, and latest handshake details.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_details` | `boolean` | `true` | Show tunnel IP address, RX/TX traffic, and latest handshake. |
+
+```yaml
+type: custom:rutos-vpn-card
+title: VPN Tunnels
+device: Main Router
+show_details: true
+```
+
+---
+
+### 7. Firewall (`custom:rutos-firewall-card`)
+
+Quick-toggle card for **Port Forwarding** and **Traffic Rules** configured on the router.
+
+- **Key Features:** Clean grouped switches showing protocol, source/destination ports, destination IP, and rule action (`ACCEPT`/`DROP`/`REJECT`). Respects Home Assistant's entity enabled state (disabled OpenWrt system rules stay hidden).
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_port_forwards` | `boolean` | `true` | Show Port Forwarding switches. |
+| `show_traffic_rules` | `boolean` | `true` | Show Firewall Traffic Rule switches. |
+
+```yaml
+type: custom:rutos-firewall-card
+title: Firewall
+device: Main Router
+show_port_forwards: true
+show_traffic_rules: true
+```
+
+---
+
+### 8. SMS Inbox (`custom:rutos-sms-card`)
+
+Privacy-safe chat-style SMS inbox and quick-send composer.
+
+- **Privacy-First Architecture:** Message contents and sender numbers are **never** stored in Home Assistant states or Recorder history. The card fetches messages on demand via the admin-only `teltonika_rutos.get_sms_messages` action and refreshes automatically whenever `SMS Count` changes.
+- **Key Features:** Scrollable message list with sender, timestamp, per-message delete (safe two-tap confirmation), **Delete All** button, and a collapsible **Quick Send SMS** composer.
+
+:::note Admin Access Required
+Because reading, sending, and deleting SMS messages use admin-only Home Assistant actions, the SMS Inbox card displays messages and controls only when viewed by a Home Assistant **administrator**. Non-admin users see the message count only.
+:::
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `show_compose` | `boolean` | `true` | Show the collapsible Quick Send SMS composer button. |
+| `show_delete_all` | `boolean` | `true` | Show the Delete All SMS button. |
+| `max_messages` | `number` | `5` | Number of messages displayed at once (`1–20`). |
+
+```yaml
+type: custom:rutos-sms-card
+title: SMS Inbox
+device: Main Router
+show_compose: true
+show_delete_all: true
+max_messages: 5
+```
+
+---
+
+### 9. GPS Telemetry (`custom:rutos-gps-card`)
+
+Compact GPS telemetry strip with coordinates copy and configurable map provider links.
+
+- **Key Features:** Live fix status badge (`3D Fix` / `Fix` / `No Fix`), satellite count, **Home Base** distance, speed, altitude, accuracy, one-tap **Copy Coordinates**, direct map link (**Google Maps**, **Mapy.com**, **Mapy.com Outdoor**, **Apple Maps**, **OpenStreetMap**, or **Waze**), and optional **GPS Enabled** & **Auto-Update Home Zone** switches.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `map_provider` | `string` | `"google"` | Map service for the open-location button: `google`, `mapy`, `mapy_outdoor`, `apple`, `osm`, or `waze`. |
+| `show_coordinates` | `boolean` | `true` | Show coordinates bar with Copy and Map link buttons. |
+| `show_switches` | `boolean` | `false` | Show **GPS Enabled** and **Auto-Update Home Zone** switches. |
+
+```yaml
+type: custom:rutos-gps-card
+title: GPS Telemetry
+device: Main Router
+map_provider: mapy_outdoor
+show_coordinates: true
+show_switches: true
+```
+
+---
+
+### 10. System Health (`custom:rutos-system-card`)
+
+Compact single- or multi-router health & maintenance card.
+
+- **Key Features:** Displays one or multiple Teltonika routers stacked cleanly inside a single card: CPU, RAM, and Flash usage bars, uptime, firmware status badge with one-click **Update** button when a new RutOS FOTA release is available, and a safe two-tap **Reboot** button per router.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `device_ids` | `list` | *(all routers)* | Device IDs selected in the Visual Card Editor (leave unchecked to display all routers). |
+| `devices` | `list` | *(all routers)* | Optional YAML filter list of router names or models (e.g., `["Main Router", "Wi-Fi Catcher"]`). |
+| `show_firmware` | `boolean` | `true` | Show installed firmware version and one-click Update button. |
+| `show_reboot` | `boolean` | `true` | Show the safe two-tap Reboot Router button. |
+
+```yaml
+type: custom:rutos-system-card
+title: System Health & Maintenance
+devices:
+  - Main Router
+  - Wi-Fi Catcher
+show_firmware: true
+show_reboot: true
+```
+
+---
+
+## Full Dashboard YAML Example
+
+### Dedicated Network View (Sections Layout)
+
+Paste this into a new Home Assistant **Sections** view (for example at path `/lovelace/network`) and point `rutos-summary-card` on your main dashboard to `navigation_path: /lovelace/network`:
+
+```yaml
+title: Network
+path: network
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: custom:rutos-wan-failover-card
+        title: Internet & Multi-WAN
+        device: Main Router
+      - type: custom:rutos-clients-card
+        title: Wi-Fi & Clients
+        device: Main Router
+        clients_expanded: false
+      - type: custom:rutos-vpn-card
+        title: VPN Tunnels
+        device: Main Router
+
+  - type: grid
+    cards:
+      - type: custom:rutos-wifi-client-card
+        title: Wi-Fi Catcher
+        device: Wi-Fi Catcher
+      - type: custom:rutos-gps-card
+        title: GPS Telemetry
+        device: Main Router
+        map_provider: google
+      - type: custom:rutos-system-card
+        title: System Health & Maintenance
+        devices:
+          - Main Router
+          - Wi-Fi Catcher
+
+  - type: grid
+    cards:
+      - type: custom:rutos-cellular-card
+        title: Cellular, SIMs & Data
+        device: Main Router
+      - type: custom:rutos-sms-card
+        title: SMS Inbox
+        device: Main Router
+```
+
+:::tip Single-Router Setup
+If you only have **one** Teltonika router, simply omit the `device:` and `devices:` lines from the YAML above and every card will automatically bind to your router.
+:::

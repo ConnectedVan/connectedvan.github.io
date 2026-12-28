@@ -4,7 +4,7 @@ title: Entities, Controls & Features
 description: Detailed reference for all Teltonika RutOS Manager entities, custom-card attributes, firmware updates, Wi-Fi client mode, SIM/eSIM, GPS Home Zone, VPNs, and live network clients.
 ---
 
-This page documents every entity group automatically created by **Teltonika RutOS Manager**. Entities are strictly auto-discovered based on your router's hardware and active configuration — routers without cellular modems, GPS, Wi-Fi, or VPN tunnels never generate clutter.
+This page documents every entity group automatically created by **Teltonika RutOS Manager**. Entities are strictly auto-discovered based on your router's hardware and active configuration, so routers without cellular modems, GPS, Wi-Fi, or VPN tunnels never generate clutter.
 
 ---
 
@@ -56,7 +56,7 @@ Built for connecting to campground, marina, or public Wi-Fi hotspots directly fr
 | :--- | :--- | :--- |
 | **Wi-Fi Scan Networks** | `button` | Scans all detected radios (2.4 GHz + 5 GHz), excluding SSIDs in your ignore list |
 | **Wi-Fi Available Networks** | `select` | Scanned SSID dropdown (`networks_count`, `networks` list with `ssid`, `signal`, `bands`, `encryption` for custom cards) |
-| **Wi-Fi Network Password** | `text` | Masked (`••••••••`), **RAM-only** password box — wiped automatically after connect and never stored in HA state or Recorder history |
+| **Wi-Fi Network Password** | `text` | Masked (`••••••••`), **RAM-only** password box, wiped automatically after connect and never stored in HA state or Recorder history |
 | **Wi-Fi Connect to Selected Network** | `button` | Connects cleanly on all detected bands (5 GHz first, then 2.4 GHz) and auto-enables Multi-WAN Failover on the new interfaces |
 | **Wi-Fi Disconnect** | `button` | Disables all saved Wi-Fi client (STA) interfaces |
 | **Wi-Fi Forget Network** | `button` | Deletes all saved Wi-Fi client (STA) entries and auto-created `wifi*` interfaces |
@@ -72,7 +72,7 @@ Built for connecting to campground, marina, or public Wi-Fi hotspots directly fr
 
 Auto-created RutOS client WANs (`wifi1`, `wifi2`) are automatically labeled **`Wi-Fi 5 GHz`** and **`Wi-Fi 2.4 GHz`** across WAN and Failover entities (while still respecting any custom name you manually assign in RutOS WebUI).
 
-Each entity dynamically tracks whichever live STA interface currently runs on that frequency band — so when you forget a dual-band network and later connect to a **2.4 GHz-only** network (which RutOS puts on `wifi1`), **`Wi-Fi 2.4 GHz`** automatically lights up while **`Wi-Fi 5 GHz`** stays cleanly `Off` / `Unknown` without reloading.
+Each entity dynamically tracks whichever live STA interface currently runs on that frequency band. When you forget a dual-band network and later connect to a **2.4 GHz-only** network (which RutOS puts on `wifi1`), **`Wi-Fi 2.4 GHz`** automatically lights up while **`Wi-Fi 5 GHz`** stays cleanly `Off` / `Unknown` without reloading. Dedicated Wi-Fi Catcher routers also keep their Wi-Fi client controls available after a restart even when zero Wi-Fi networks are currently saved.
 
 ---
 
@@ -93,7 +93,7 @@ Created automatically on cellular Teltonika routers (RUTM, RUTX, RUTC, RUT, TRB)
 | Entity | Domain | Description & Key Attributes |
 | :--- | :--- | :--- |
 | **Cellular Active SIM** | `select` | Switch active SIM slot immediately **without** changing boot Primary SIM (labeled with WebUI interface names) |
-| **Cellular Active SIM** | `sensor` | Active SIM WebUI interface name (`slot`, `sim_id`, `modem_id`, `imei`, `iccid`, `apn`) |
+| **Cellular Active SIM** | `sensor` | Active SIM WebUI interface name (`slot`, `sim_id`, `modem_id`, `apn`) |
 | **Cellular Primary SIM** | `select` | Boot default SIM / eSIM slot (labeled with WebUI interface names) |
 | **Cellular eSIM Profile** | `select` | Lists and activates installed eSIM profiles on eSIM-capable routers |
 | **Cellular Deny Roaming `<name>`** | `switch` | Per-SIM roaming lock matching RutOS WebUI's *Deny data roaming* (`sim_id`) |
@@ -129,7 +129,7 @@ Created automatically on GPS-equipped routers:
 | :--- | :--- | :--- |
 | **GPS Location** | `device_tracker` | Plots the router on Home Assistant's Map (`fix_live`, `altitude_m`, `satellites`) |
 | **GPS Enabled** | `switch` | Enables or disables the router's GNSS/GPS service (`Services → GPS → General`) for power saving or privacy |
-| **GPS Fix Status** | `sensor` | Validated fix state (`Fix`, `2D Fix`, `3D Fix`, or `No Fix`) — requires `>= 3` satellites, drops immediately to `No Fix` when GNSS is disabled, and detects lost signal after **3 consecutive polls with an unchanged fix timestamp** or a **30 s timeout** |
+| **GPS Fix Status** | `sensor` | Validated fix state (`Fix`, `2D Fix`, `3D Fix`, or `No Fix`). Requires `>= 3` satellites, drops immediately to `No Fix` when GNSS is disabled, and detects lost signal after **3 consecutive polls with an unchanged fix timestamp** or a **30 s timeout** |
 | **GPS Auto-Update Home Zone** | `switch` | OFF by default. When ON, updates Home Assistant's Home Zone (`latitude`, `longitude`, and `elevation` rounded to 10 m) whenever you move `>= 100 m` or elevation shifts `>= 20 m` (`ha_home_latitude`, `ha_home_longitude`, `ha_home_elevation_m`) |
 | **GPS Distance from Home Base** | `sensor` | Great-circle distance in `km` from your configured Home Base (`home_base_latitude`, `home_base_longitude`, `home_base_source`) |
 | **GPS Latitude / Longitude / Altitude / Accuracy / Heading / Satellites / Speed** | `sensor` | Individual GPS telemetry sensors |
@@ -162,10 +162,11 @@ Entities are created **only** for VPN instances configured on your router (uncon
 
 ## SMS & `SMS Notify`
 
+To keep personal messages, phone numbers, and one-time verification codes out of Home Assistant's state machine and Recorder database, SMS text is never exposed in sensor states or attributes. Use the admin-only [`teltonika_rutos.get_sms_messages`](./actions-automations-faq.md#service-actions) action (or the bundled [SMS Inbox custom card](./dashboard-cards.mdx#8-sms-inbox-customrutos-sms-card)) to read messages on demand.
+
 | Entity | Domain | Description & Key Attributes |
 | :--- | :--- | :--- |
-| **SMS Latest Message** | `sensor` | Most recent SMS sorted newest-first (`latest_id`, `latest_sender`, `latest_date`, `latest_modem`, `message_ids`, `recent_messages`) |
-| **SMS Count** | `sensor` | Number of messages stored on the modem |
+| **SMS Count** | `sensor` | Number of messages stored on the modem (`message_ids`, `latest_id`, `latest_date`, `latest_modem`) |
 | **SMS Outgoing Modem** | `select` | Selects which modem sends outgoing SMS on multi-modem routers |
 | **SMS Delete All** | `button` | Clears every stored SMS on the router modem |
 | **SMS Notify `<Name>`** | `notify` | Created for each recipient listed in **Options → SMS notify recipients** (usable with standard `notify.send_message`) |

@@ -10,7 +10,7 @@ const pillars = [
     title: 'Custom Hardware Modules',
     badge: 'ESP32-C6 • ESPHome',
     description:
-      'Galvanically isolated open-source PCBs that bridge vehicle appliances directly into Home Assistant — starting with the Autoterm Heater Module, with more custom boards on the way.',
+      'Galvanically isolated open-source PCBs that bridge vehicle appliances directly into Home Assistant, starting with the Autoterm Heater Module, with more custom boards on the way.',
     ctaLabel: 'Explore Hardware Modules',
     ctaTo: '/docs/category/hardware-modules',
   },
@@ -18,27 +18,27 @@ const pillars = [
     title: 'Home Assistant Integrations',
     badge: 'Local-First • HACS',
     description:
-      'Purpose-built custom integrations for mobile living and off-grid networks — starting with Teltonika RutOS Manager for multi-WAN routers, cellular SIM/eSIM, GPS, VPN, and SMS.',
+      'Purpose-built custom integrations for mobile living and off-grid networks, starting with Teltonika RutOS Manager for multi-WAN routers, cellular SIM/eSIM, GPS, VPN, and SMS.',
     ctaLabel: 'Explore Integrations',
     ctaTo: '/docs/category/home-assistant-integrations',
   },
   {
     title: 'Custom HA Cards & Dashboards',
-    badge: 'Planned',
+    badge: 'Bundled • Live Demo',
     description:
-      'Compact, touch-friendly Lovelace cards and dashboard templates tailored for campervan wall displays, RVs, and boats — bringing every system onto one unified screen.',
-    ctaLabel: 'View Ecosystem Roadmap',
-    ctaTo: '/docs/#the-roadmap',
+      'Compact, native-HA Lovelace cards bundled directly with our integrations, starting with the 10-card Teltonika RutOS dashboard suite, with more vehicle system cards planned.',
+    ctaLabel: 'Explore Cards & Live Demo',
+    ctaTo: '/docs/home-assistant-integrations/teltonika-rutos-manager/dashboard-cards',
   },
 ];
 
 const featuredProjects = [
   {
     title: 'Teltonika RutOS Manager',
-    category: 'Home Assistant Integration',
+    category: 'Home Assistant Integration + 10 Cards',
     icon: '/img/teltonika-rutos-icon.svg',
     description:
-      'Full local control for Teltonika RutOS 7.x routers: Multi-WAN Failover, dual-band Wi-Fi Client catcher, Active SIM & eSIM switching, Data Limits, Mobile GPS Home Zone, 6 VPN protocols, Firewall, SMS, and one-click Firmware Updates.',
+      'Full local control for Teltonika RutOS 7.x routers plus 10 bundled zero-setup Lovelace cards: Multi-WAN Failover, dual-band Wi-Fi Catcher, Active SIM & eSIM, Data Limits, GPS Home Zone, 6 VPN protocols, Firewall, SMS, and Firmware Updates.',
     to: '/docs/home-assistant-integrations/teltonika-rutos-manager',
   },
   {

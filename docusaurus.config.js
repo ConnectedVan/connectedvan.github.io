@@ -124,6 +124,10 @@ const config = {
                 label: 'Teltonika RutOS Manager',
                 to: '/docs/home-assistant-integrations/teltonika-rutos-manager',
               },
+              {
+                label: 'Teltonika Dashboard Cards & Demo',
+                to: '/docs/home-assistant-integrations/teltonika-rutos-manager/dashboard-cards',
+              },
             ],
           },
           {

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Teltonika RutOS Manager
-description: Local-polling Home Assistant integration for Teltonika Networks RutOS 7.x routers — Multi-WAN Failover, dual-band Wi-Fi Client, SIM/eSIM, GPS Home Zone, SMS, 6 VPN protocols, Firewall & Firmware Updates.
+description: Local-polling Home Assistant integration for Teltonika Networks RutOS 7.x routers with Multi-WAN Failover, dual-band Wi-Fi Client, SIM/eSIM, GPS Home Zone, SMS, 6 VPN protocols, Firewall, Firmware Updates, and 10 bundled Lovelace cards.
 ---
 
 <img src="/img/teltonika-rutos-icon.svg" alt="Teltonika RutOS Manager Icon" width="96" />
@@ -25,7 +25,8 @@ It is designed for both fixed installations and **mobile setups (campervans, RVs
 - **GPS & Mobile Home Zone:** Map `device_tracker`, **GPS Enabled** (GNSS service) switch, fast lost-signal detection (3 identical fix-time polls or 30 s timeout), **GPS Auto-Update Home Zone** switch (syncs latitude, longitude, and 10 m-rounded elevation as you travel), and **GPS Distance from Home Base** sensor.
 - **One-Click Firmware Updates:** Checks official RutOS FOTA releases (`stable` or `latest`) and runs **Download → Verify → Upgrade (keep settings)** directly from Home Assistant's **Settings → System → Updates** screen.
 - **Multi-Protocol VPN & Firewall:** Auto-discovers switches, live status sensors, and Reconnect buttons for **WireGuard**, **OpenVPN**, **Tailscale**, **IPsec**, **SSTP**, and **ZeroTier** tunnels, plus Firewall Port Forward and Traffic Rule switches.
-- **SMS Inbox, Actions & `SMS Notify`:** Latest SMS sensor, inbox count, `teltonika_rutos_sms_received` event, Delete All button, `send_sms` & `delete_sms` actions, and named `SMS Notify <Name>` entities for `notify.send_message`.
+- **SMS Inbox, Actions & `SMS Notify`:** Privacy-safe `SMS Count` sensor (zero message text or phone numbers in HA states or Recorder), `teltonika_rutos_sms_received` event, Delete All button, admin-only `get_sms_messages`, `send_sms`, and `delete_sms` actions, and named `SMS Notify <Name>` entities for `notify.send_message`.
+- **10 Bundled Lovelace Custom Cards:** Zero-setup custom card suite auto-registered directly inside Home Assistant with Visual Card Editors, native Light/Dark theming, and per-tile deep-linking ([try the live interactive demo](./dashboard-cards.mdx)).
 
 ---
 
@@ -52,7 +53,7 @@ Instead of using the router's `admin` account, create a dedicated API user in Ru
 | **Read action** | `Allow` → `All pages` | `Allow` → `All pages` |
 | **Write action** | `Deny` → **User Settings**, **Access Control**, **Backup** | `Deny` → `All pages` |
 
-- **Why keep `Hide sensitive information` ON:** The integration never needs to read your Wi-Fi passwords, VPN private keys, or router secrets — leaving this ON protects your credentials with zero impact on functionality.
+- **Why keep `Hide sensitive information` ON:** The integration never needs to read your Wi-Fi passwords, VPN private keys, or router secrets. Leaving this ON protects your credentials with zero impact on functionality.
 - **Why use a Write Deny list for full control:** Allowing all pages except **User Settings**, **Access Control**, and **Backup** gives Home Assistant full control over WAN, Failover, Wi-Fi, SIM/eSIM, Data Limits, SMS, VPNs, Firewall, Reboot, and Firmware updates while preventing password changes, user creation, or admin lockout.
 
 ### 2. Create the Dedicated User
@@ -87,6 +88,12 @@ Or add it manually in HACS:
 
 ## Initial Setup & Reconfiguration
 
+After restarting Home Assistant, click the button below to launch the setup flow directly:
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=teltonika_rutos)
+
+Or add it manually:
+
 1. Open **Settings → Devices & Services → Add Integration**.
 2. Search for **Teltonika RutOS Manager**.
 3. Enter your connection details:
@@ -94,7 +101,7 @@ Or add it manually in HACS:
    - **Username & Password:** Your dedicated RutOS API user credentials.
    - **Verify SSL certificate:** Leave **off** if the router uses its default self-signed certificate.
 
-You can add **multiple Teltonika routers** — every entity uses Home Assistant's `has_entity_name` naming convention, so entity IDs cleanly prefix each router's device name without collisions.
+You can add **multiple Teltonika routers**: every entity uses Home Assistant's `has_entity_name` naming convention, so entity IDs cleanly prefix each router's device name without collisions.
 
 ### Updating IP or Password Later
 
@@ -123,4 +130,6 @@ Click **Configure** on any router entry in **Settings → Devices & Services →
 ## Next Steps
 
 - Read [Entities, Controls & Features](./features-and-entities.md) for a detailed breakdown of every sensor, switch, selector, and custom-card attribute.
-- Read [Actions, Automations & FAQ](./actions-automations-faq.md) for service call schemas, campervan automation examples, and troubleshooting.
+- Explore [Dashboard Cards & Live Demo](./dashboard-cards.mdx) to try all 10 bundled Lovelace custom cards interactively and copy ready-to-use YAML examples.
+- Follow the [Wi-Fi Catcher & Captive Portal Setup](./rutos-wifi-captive-portal-guide.md) guide if you use public hotspots or a dual-router catcher architecture.
+- Read [Actions, Automations & FAQ](./actions-automations-faq.md) for admin service action schemas, campervan automation examples, and troubleshooting.
