@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teltonika RutOS Manager - Interactive Lovelace Cards Demo</title>
+  <style>
+    :root {
+      /* Authentic Home Assistant Default Light Theme variables */
+      --primary-color: #03a9f4;
+      --primary-background-color: #fafafa;
+      --card-background-color: #ffffff;
+      --ha-card-background: #ffffff;
+      --secondary-background-color: #e5e5e5;
+      --primary-text-color: #212121;
+      --secondary-text-color: #727272;
+      --divider-color: rgba(0, 0, 0, 0.12);
+      --ha-card-border-radius: 12px;
+      --ha-card-box-shadow: none;
+      --ha-card-border-color: rgba(0, 0, 0, 0.12);
+    }
+
+    body.dark {
+      /* Authentic Home Assistant Default Dark Theme variables */
+      --primary-color: #03a9f4;
+      --primary-background-color: #111111;
+      --card-background-color: #1c1c1c;
+      --ha-card-background: #1c1c1c;
+      --secondary-background-color: #282828;
+      --primary-text-color: #e1e1e1;
+      --secondary-text-color: #9b9b9b;
+      --divider-color: rgba(225, 225, 225, 0.12);
+      --ha-card-box-shadow: none;
+      --ha-card-border-color: rgba(225, 225, 225, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--primary-background-color);
+      color: var(--primary-text-color);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 18px;
+      background: var(--card-background-color);
+      border-bottom: 1px solid var(--divider-color);
+    }
+
+    body.embed .topbar {
+      padding: 8px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    body.embed .brand-title-full {
+      display: none;
+    }
+
+    .brand-title-short {
+      display: none;
+    }
+
+    body.embed .brand-title-short {
+      display: inline;
+      font-size: 13px;
+      color: var(--secondary-text-color);
+      font-weight: 600;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      box-shadow: 0 0 8px var(--primary-color);
+      flex-shrink: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      border: 1px solid var(--divider-color);
+      background: var(--secondary-background-color);
+      color: var(--primary-text-color);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--primary-color);
+    }
+
+    .ctrl-btn.active {
+      background: var(--primary-color);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .dashboard {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(300px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    body.embed .dashboard {
+      padding: 14px;
+      grid-template-columns: repeat(2, minmax(290px, 1fr));
+    }
+
+    @media (min-width: 1180px) {
+      body.embed .dashboard {
+        grid-template-columns: repeat(3, minmax(290px, 1fr));
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .dashboard { grid-template-columns: repeat(2, minmax(290px, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .dashboard,
+      body.embed .dashboard { grid-template-columns: 1fr; }
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .log-bar {
+      max-width: 1380px;
+      margin: 0 auto 18px;
+      padding: 0 16px;
+    }
+
+    body.embed .log-bar {
+      padding: 0 14px;
+      margin-bottom: 14px;
+    }
+
+    .log-box {
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: var(--card-background-color);
+      border: 1px solid var(--divider-color);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--secondary-text-color);
+      max-height: 92px;
+      overflow-y: auto;
+    }
+
+    .snackbar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1f2937;
+      color: #f9fafb;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 9999;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .snackbar.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="snackbar" id="snackbar"></div>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title-full">ConnectedVan · Teltonika RutOS Cards (Interactive Demo)</span>
+      <span class="brand-title-short">Interactive Demo · Click switches, ★ Primary, Wi-Fi Scan, SMS, or Summary tiles</span>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn" id="btn-theme">Dark Mode</button>
+      <button class="ctrl-btn" id="btn-portal">Captive Portal</button>
+      <button class="ctrl-btn" id="btn-wifi-disc">Catcher Offline</button>
+      <button class="ctrl-btn" id="btn-fw">FW Update</button>
+    </div>
+  </div>
+
+  <div class="dashboard">
+    <div class="col" id="col-1"></div>
+    <div class="col" id="col-2"></div>
+    <div class="col" id="col-3"></div>
+  </div>
+
+  <div class="log-bar">
+    <div class="log-box" id="svc-log">Interactive service call log: try toggling WAN/Failover/AP/VPN/Firewall switches, promoting ★ Primary WAN, scanning Wi-Fi networks, composing/deleting SMS, or clicking tiles on Network Summary.</div>
+  </div>
+
+  <script>
+    // Lightweight Home Assistant <ha-card> and <ha-icon> shims for standalone demo
+    class MockHaCard extends HTMLElement {
+      connectedCallback() {
+        this.style.display = "flex";
+        this.style.background = "var(--ha-card-background)";
+        this.style.borderRadius = "var(--ha-card-border-radius, 12px)";
+        this.style.border = "1px solid var(--ha-card-border-color, var(--divider-color))";
+        this.style.boxShadow = "var(--ha-card-box-shadow)";
+      }
+    }
+    customElements.define("ha-card", MockHaCard);
+
+    const MDI_PATHS = {
+      "mdi:wan": "M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M17.9,17.39C17.64,16.58 16.9,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39Z",
+      "mdi:router-wireless": "M20.2,5.9L21,5.1C19.6,3.7 17.8,3 16,3C14.2,3 12.4,3.7 11,5.1L11.8,5.9C13,4.8 14.5,4.2 16,4.2C17.5,4.2 19,4.8 20.2,5.9M19.3,6.7C18.4,5.8 17.2,5.3 16,5.3C14.8,5.3 13.6,5.8 12.7,6.7L13.5,7.5C14.2,6.8 15.1,6.5 16,6.5C16.9,6.5 17.8,6.8 18.5,7.5L19.3,6.7M19,13H17V9H15V13H5A2,2 0 0,0 3,15V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V15A2,2 0 0,0 19,13M8,18H6V16H8V18M11.5,18H9.5V16H11.5V18M15,18H13V16H15V18Z",
+      "mdi:chevron-right": "M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z",
+      "mdi:wifi": "M12,21L15.6,16.2C14.6,15.45 13.35,15 12,15C10.65,15 9.4,15.45 8.4,16.2L12,21M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C14.03,12 15.9,12.67 17.4,13.8L19.2,11.4C17.19,9.89 14.7,9 12,9Z",
+      "mdi:wifi-off": "M2.28,3L1,4.27L3.47,6.74C2.68,7.15 1.92,7.62 1.2,8.16L3,10.56C3.89,9.89 4.87,9.34 5.91,8.92L8.04,11.05C6.84,11.53 5.73,12.19 4.8,12.96L6.6,15.36C7.68,14.55 8.95,13.97 10.33,13.72L12.71,16.1C11.39,16.23 10.17,16.71 9.15,17.47L12,21.27L14.85,17.47C14.66,17.33 14.46,17.2 14.26,17.08L19.73,22.55L21,21.28L2.28,3M12,4.56C9.79,4.56 7.72,4.97 5.83,5.71L8.14,8.02C9.37,7.72 10.66,7.56 12,7.56C15.38,7.56 18.5,8.68 21,10.56L22.8,8.16C19.79,5.9 16.05,4.56 12,4.56M12,10.56C11.47,10.56 10.95,10.6 10.44,10.68L13.15,13.39C14.75,13.59 16.21,14.23 17.4,15.36L19.2,12.96C17.19,11.45 14.7,10.56 12,10.56Z",
+      "mdi:wifi-arrow-up-down": "M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C12.71,12 13.4,12.1 14.06,12.28L16.39,10C15.04,9.36 13.55,9 12,9M12,15C10.65,15 9.4,15.45 8.4,16.2L12,21L13.21,19.38V15.17C12.82,15.06 12.42,15 12,15M18,12L15,15H17V19H19V15H21L18,12M21,19V15H23V19H25L22,22L19,19H21Z",
+      "mdi:wifi-sync": "M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C12.88,12 13.73,12.15 14.52,12.42C15.34,11.49 16.43,10.8 17.68,10.45C15.96,9.53 14.03,9 12,9M12,15C10.65,15 9.4,15.45 8.4,16.2L12,21L13.2,19.4C13.07,18.95 13,18.48 13,18C13,17.08 13.25,16.22 13.68,15.48C13.15,15.17 12.59,15 12,15M19,13A4,4 0 0,0 15,17H13.5L16,19.5L18.5,17H17A2,2 0 0,1 19,15A2,2 0 0,1 21,17A2,2 0 0,1 19,19V21A4,4 0 0,0 23,17A4,4 0 0,0 19,13Z",
+      "mdi:wifi-remove": "M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C13.09,12 14.14,12.23 15.09,12.64L17.11,10.62C15.59,9.6 13.85,9 12,9M12,15C10.65,15 9.4,15.45 8.4,16.2L12,21L14.2,18.06L13.46,17.32L14.54,16.24C13.79,15.48 12.94,15 12,15M21.12,15.46L19,17.59L16.88,15.46L15.47,16.88L17.59,19L15.47,21.12L16.88,22.54L19,20.41L21.12,22.54L22.54,21.12L20.41,19L22.54,16.88L21.12,15.46Z",
+      "mdi:wifi-plus": "M12,3C7.95,3 4.21,4.34 1.2,6.6L3,9C5.5,7.12 8.62,6 12,6C15.38,6 18.5,7.12 21,9L22.8,6.6C19.79,4.34 16.05,3 12,3M12,9C9.3,9 6.81,9.89 4.8,11.4L6.6,13.8C8.1,12.67 9.97,12 12,12C13.09,12 14.14,12.23 15.09,12.64L17.11,10.62C15.59,9.6 13.85,9 12,9M12,15C10.65,15 9.4,15.45 8.4,16.2L12,21L14.5,17.67V16.17C13.76,15.44 12.92,15 12,15M18,14V17H15V19H18V22H20V19H23V17H20V14H18Z",
+      "mdi:shield-lock-outline": "M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,3.18L19,6.3V11.22C19,15.54 16.03,19.45 12,20.93C7.97,19.45 5,15.54 5,11.22V6.3L12,3.18M12,7A3,3 0 0,0 9,10V11H8V17H16V11H15V10A3,3 0 0,0 12,7M12,8.5A1.5,1.5 0 0,1 13.5,10V11H10.5V10A1.5,1.5 0 0,1 12,8.5Z",
+      "mdi:lan-connect": "M4,1C2.89,1 2,1.89 2,3V7C2,8.11 2.89,9 4,9H1V11H13V9H10C11.11,9 12,8.11 12,7V3C12,1.89 11.11,1 10,1H4M4,3H10V7H4V3M3,13V18L3,20H10V18H5V13H3M14,13C12.89,13 12,13.89 12,15V19C12,20.11 12.89,21 14,21H11V23H23V21H20C21.11,21 22,20.11 22,19V15C22,13.89 21.11,13 20,13H14M14,15H20V19H14V15Z",
+      "mdi:signal-5g": "M16.5,13H19V15H16.5V13M5,7H11V9H7V11H9A2,2 0 0,1 11,13V15A2,2 0 0,1 9,17H5V15H9V13H5V7M15,7H21V9H15V15H19V13H17V11H21V15A2,2 0 0,1 19,17H15A2,2 0 0,1 13,15V9A2,2 0 0,1 15,7Z",
+      "mdi:satellite-variant": "M13.5,2L9.5,6L11,7.5L8.5,10L6.5,8L4.5,10L6.5,12L4,14.5L5.5,16L2,19.5L4.5,22L8,18.5L9.5,20L12,17.5L14,19.5L16,17.5L14,15.5L16.5,13L18,14.5L22,10.5L13.5,2Z",
+      "mdi:sim": "M18,2H10L4,8V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V4A2,2 0 0,0 18,2M9,19H7V17H9V19M17,19H15V17H17V19M9,15H7V11H9V15M13,19H11V15H13V19M13,13H11V11H13V13M17,15H15V11H17V15Z",
+      "mdi:integrated-circuit-chip": "M6,4H18A2,2 0 0,1 20,6V18A2,2 0 0,1 18,20H6A2,2 0 0,1 4,18V6A2,2 0 0,1 6,4M9,9V15H15V9H9Z",
+      "mdi:star": "M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",
+      "mdi:star-outline": "M12,15.39L8.24,17.66L9.23,13.38L5.91,10.5L10.29,10.13L12,6.09L13.71,10.13L18.09,10.5L14.77,13.38L15.76,17.66M22,9.24L14.81,8.63L12,2L9.19,8.63L2,9.24L7.45,13.97L5.82,21L12,17.27L18.18,21L16.54,13.97L22,9.24Z",
+      "mdi:arrow-down": "M11,4H13V16L18.5,10.5L19.92,11.92L12,19.84L4.08,11.92L5.5,10.5L11,16V4Z",
+      "mdi:arrow-up": "M13,20H11V8L5.5,13.5L4.08,12.08L12,4.16L19.92,12.08L18.5,13.5L13,8V20Z",
+      "mdi:chevron-down": "M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z",
+      "mdi:chevron-up": "M7.41,15.41L12,10.83L16.59,15.41L18,14L12,8L6,14L7.41,15.41Z",
+      "mdi:lock-outline": "M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z",
+      "mdi:lock-open-variant-outline": "M18,1C15.24,1 13,3.24 13,6V8H4A2,2 0 0,0 2,10V20A2,2 0 0,0 4,22H16A2,2 0 0,0 18,20V10A2,2 0 0,0 16,8H15V6A3,3 0 0,1 18,3A3,3 0 0,1 21,6V8H23V6C23,3.24 20.76,1 18,1M4,10H16V20H4V10Z",
+      "mdi:eye": "M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z",
+      "mdi:eye-off": "M11.83,9L15,12.16C15,12.11 15,12.05 15,12A3,3 0 0,0 12,9C11.94,9 11.89,9 11.83,9M7.53,9.8L9.08,11.35C9.03,11.56 9,11.77 9,12A3,3 0 0,0 12,15C12.22,15 12.44,14.97 12.65,14.92L14.2,16.47C13.53,16.8 12.79,17 12,17A5,5 0 0,1 7,12C7,11.21 7.2,10.47 7.53,9.8M2,4.27L4.28,6.55L4.73,7C3.08,8.3 1.78,10 1,12C2.73,16.39 7,19.5 12,19.5C13.55,19.5 15.03,19.2 16.38,18.66L16.81,19.08L19.73,22L21,20.73L3.27,3L2,4.27Z",
+      "mdi:web-alert": "M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2M13,17H11V15H13V17M13,13H11V7H13V13Z",
+      "mdi:open-in-new": "M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z",
+      "mdi:earth": "M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z",
+      "mdi:earth-off": "M2.39,1.73L1.11,3L4.29,6.18A10,10 0 0,0 2,12A10,10 0 0,0 12,22C14.12,22 16.08,21.34 17.7,20.2L20.84,23.33L22.11,22.06L2.39,1.73Z",
+      "mdi:antenna": "M12,2A2,2 0 0,1 14,4C14,4.74 13.6,5.39 13,5.73V22H11V5.73C10.4,5.39 10,4.74 10,4A2,2 0 0,1 12,2M7.76,7.76L6.34,6.34C4.9,7.78 4,9.78 4,12C4,14.22 4.9,16.22 6.34,17.66L7.76,16.24C6.67,15.16 6,13.66 6,12C6,10.34 6.67,8.84 7.76,7.76M17.66,6.34L16.24,7.76C17.33,8.84 18,10.34 18,12C18,13.66 17.33,15.16 16.24,16.24L17.66,17.66C19.1,16.22 20,14.22 20,12C20,9.78 19.1,7.78 17.66,6.34Z",
+      "mdi:database-refresh-outline": "M12,3C7.58,3 4,4.79 4,7V17C4,19.21 7.58,21 12,21V19C8.69,19 6,17.66 6,16V14.34C7.61,15.27 9.72,15.83 12,15.96V13.96C8.69,13.84 6,12.56 6,11V9.34C7.61,10.27 9.72,10.83 12,10.96V8.96C8.69,8.84 6,7.56 6,6C6,4.89 8.69,4 12,4C15.31,4 18,4.89 18,6V11H20V7C20,4.79 16.42,3 12,3M18,14A4,4 0 0,0 14,18A4,4 0 0,0 18,22C19.86,22 21.43,20.72 21.87,19H19.77C19.4,19.6 18.75,20 18,20A2,2 0 0,1 16,18A2,2 0 0,1 18,16C18.55,16 19.05,16.22 19.41,16.59L18,18H22V14L20.83,15.17C20.1,14.45 19.1,14 18,14Z",
+      "mdi:access-point-network": "M12,4C9.24,4 7,6.24 7,9C7,10.85 8,12.46 9.5,13.32L10.5,11.58C9.6,11.06 9,10.1 9,9A3,3 0 0,1 12,6A3,3 0 0,1 15,9C15,10.1 14.4,11.06 13.5,11.58L14.5,13.32C16,12.46 17,10.85 17,9C17,6.24 14.76,4 12,4M12,8A1,1 0 0,0 11,9A1,1 0 0,0 12,10A1,1 0 0,0 13,9A1,1 0 0,0 12,8M11,13V17H2V19H11V21H13V19H22V17H13V13H11Z",
+      "mdi:devices": "M4,6H22V4H4A2,2 0 0,0 2,6V17H0V20H14V17H4V6M23,8H17A1,1 0 0,0 16,9V19A1,1 0 0,0 17,20H23A1,1 0 0,0 24,19V9A1,1 0 0,0 23,8M22,17H18V10H22V17Z",
+      "mdi:ethernet": "M7,15H9V18H11V15H13V18H15V15H17V18H19V9H15V6H9V9H5V18H7V15M4,3H20A2,2 0 0,1 22,5V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V5A2,2 0 0,1 4,3Z",
+      "mdi:vpn": "M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z",
+      "mdi:refresh": "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",
+      "mdi:message-text": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M6,9H18V11H6M14,14H6V12H14M18,8H6V6H18Z",
+      "mdi:message-plus-outline": "M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H5.17L4,17.17V4H20V16M11,14H13V11H16V9H13V6H11V9H8V11H11V14Z",
+      "mdi:delete-sweep-outline": "M15,16H19V18H15V16M15,8H22V10H15V8M15,12H21V14H15V12M3,18A2,2 0 0,0 5,20H11A2,2 0 0,0 13,18V8H3V18M5,10H11V18H5V10M10,4H6L5,5H2V7H14V5H11L10,4Z",
+      "mdi:delete-outline": "M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5Z",
+      "mdi:send": "M2,21L23,12L2,3V10L17,12L2,14V21Z",
+      "mdi:close": "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z",
+      "mdi:crosshairs-gps": "M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M3.05,13H1V11H3.05C3.5,6.83 6.83,3.5 11,3.05V1H13V3.05C17.17,3.5 20.5,6.83 20.95,11H23V13H20.95C20.5,17.17 17.17,20.5 13,20.95V23H11V20.95C6.83,20.5 3.5,17.17 3.05,13M12,5A7,7 0 0,0 5,12A7,7 0 0,0 12,19A7,7 0 0,0 19,12A7,7 0 0,0 12,5Z",
+      "mdi:satellite-uplink": "M12,2A10,10 0 0,1 22,12H20A8,8 0 0,0 12,4V2M12,6A6,6 0 0,1 18,12H16A4,4 0 0,0 12,8V6M5,11L13,19L10.5,21.5L2.5,13.5L5,11Z",
+      "mdi:map-marker": "M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z",
+      "mdi:content-copy": "M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z",
+      "mdi:google-maps": "M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5Z",
+      "mdi:map-outline": "M20.5,3L20.34,3.03L15,5.1L9,3L3.36,4.9C3.15,4.97 3,5.15 3,5.38V20.5A0.5,0.5 0 0,0 3.5,21L3.66,20.97L9,18.9L15,21L20.64,19.1C20.85,19.03 21,18.85 21,18.62V3.5A0.5,0.5 0 0,0 20.5,3M10,5.47L14,6.87V18.53L10,17.13V5.47M5,6.46L8,5.45V17.15L5,18.31V6.46M19,17.54L16,18.55V6.86L19,5.7V17.54Z",
+      "mdi:navigation-variant-outline": "M21,3L3,10.53V11.5L9.84,14.16L12.5,21H13.46L21,3M12.78,17.68L11.2,13.6L10.72,12.8L6.32,11.22L18.23,6.27L12.78,17.68Z",
+      "mdi:server": "M4,1H20A1,1 0 0,1 21,2V6A1,1 0 0,1 20,7H4A1,1 0 0,1 3,6V2A1,1 0 0,1 4,1M4,9H20A1,1 0 0,1 21,10V14A1,1 0 0,1 20,15H4A1,1 0 0,1 3,14V10A1,1 0 0,1 4,9M4,17H20A1,1 0 0,1 21,18V22A1,1 0 0,1 20,23H4A1,1 0 0,1 3,22V18A1,1 0 0,1 4,17M9,5H10V3H9V5M9,13H10V11H9V13M9,21H10V19H9V21M5,3V5H7V3H5M5,11V13H7V11H5M5,19V21H7V19H5Z",
+      "mdi:clock-outline": "M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z",
+      "mdi:check-decagram-outline": "M23,12L20.56,9.22L20.9,5.54L17.29,4.72L15.4,1.54L12,3L8.6,1.54L6.71,4.72L3.1,5.53L3.44,9.21L1,12L3.44,14.78L3.1,18.47L6.71,19.29L8.6,22.47L12,21L15.4,22.46L17.29,19.28L20.9,18.46L20.56,14.78L23,12M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z",
+      "mdi:package-up": "M12,3L2,8L12,13L22,8L12,3M2,12L12,17L22,12M2,16L12,21L22,16",
+      "mdi:restart": "M12,4C14.1,4 16.1,4.8 17.6,6.3C20.7,9.4 20.7,14.5 17.6,17.6C15.8,19.5 13.3,20.2 10.9,19.9L11.4,17.9C13.1,18.1 14.9,17.5 16.2,16.2C18.5,13.9 18.5,10.1 16.2,7.7C15.1,6.6 13.5,6 12,6V10.6L7,5.6L12,0.6V4M6.3,17.6C3.7,15 3.3,11 5.1,7.9L6.6,9.4C5.5,11.6 5.9,14.4 7.7,16.2C8.3,16.8 9,17.2 9.8,17.5L9.2,19.5C8.1,19.1 7.1,18.4 6.3,17.6Z",
+      "mdi:loading": "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z",
+    };
+
+    class MockHaIcon extends HTMLElement {
+      static get observedAttributes() { return ["icon"]; }
+      connectedCallback() { this._draw(); }
+      attributeChangedCallback() { this._draw(); }
+      _draw() {
+        const name = this.getAttribute("icon") || "";
+        const d = MDI_PATHS[name] || "M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2Z";
+        this.style.display = "inline-flex";
+        this.style.alignItems = "center";
+        this.style.justifyContent = "center";
+        this.style.width = "var(--mdc-icon-size, 20px)";
+        this.style.height = "var(--mdc-icon-size, 20px)";
+        this.innerHTML = `<svg viewBox="0 0 24 24" style="width:100%;height:100%;fill:currentColor"><path d="${d}"/></svg>`;
+      }
+    }
+    customElements.define("ha-icon", MockHaIcon);
+  </script>
+
+  <script src="./teltonika-rutos-cards.js"></script>
+
+  <script>
+    const hoursAgo = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+    const devMain = "dev_main_router";
+    const devCatcher = "dev_wifi_catcher";
+
+    let mockSmsStore = [
+      { id: 12, sender: "CarrierInfo", date: "2026-06-20 15:44:37", message: "Your monthly 20 GB mobile data bundle renews in 5 days. Current usage: 14.8 GB." },
+      { id: 11, sender: "CarrierInfo", date: "2026-06-18 13:01:31", message: "Welcome abroad! Data roaming is active under your EU Zone 1 allowance." },
+    ];
+
+    const mockHass = {
+      user: { is_admin: true },
+      devices: {
+        [devMain]: { id: devMain, name: "Main Router", model: "RUTM50", sw_version: "RUTM_R_00.07.14.2" },
+        [devCatcher]: { id: devCatcher, name: "Wi-Fi Catcher", model: "RUTM10", sw_version: "RUTM_R_00.07.14.2" },
+      },
+      entities: {},
+      states: {},
+      async callWS(msg) {
+        if (msg.type === "call_service" && msg.domain === "teltonika_rutos" && msg.service === "get_sms_messages") {
+          const lim = Number(msg.service_data?.limit || 0);
+          return {
+            response: {
+              count: mockSmsStore.length,
+              messages: lim > 0 ? mockSmsStore.slice(0, lim) : [...mockSmsStore],
+            },
+          };
+        }
+        return {};
+      },
+      async callService(domain, service, data) {
+        const log = document.getElementById("svc-log");
+        const line = `[${new Date().toLocaleTimeString()}] ${domain}.${service}(${JSON.stringify(data)})`;
+        log.innerHTML = `<div>${line}</div>` + log.innerHTML;
+
+        if (domain === "switch" && mockHass.states[data.entity_id]) {
+          const cur = mockHass.states[data.entity_id];
+          if (service === "toggle") cur.state = cur.state === "on" ? "off" : "on";
+          else if (service === "turn_on") cur.state = "on";
+          else if (service === "turn_off") cur.state = "off";
+          cur.last_updated = new Date().toISOString();
+        } else if (domain === "select" && service === "select_option" && mockHass.states[data.entity_id]) {
+          const cur = mockHass.states[data.entity_id];
+          cur.state = data.option;
+          cur.last_updated = new Date().toISOString();
+          if (data.entity_id === "select.main_router_failover_primary_wan") {
+            const act = mockHass.states["sensor.main_router_failover_active_wan"];
+            if (act) {
+              act.state = data.option;
+              act.last_updated = new Date().toISOString();
+            }
+          }
+        } else if (domain === "teltonika_rutos" && service === "wifi_connect") {
+          const st = mockHass.states["sensor.wifi_catcher_wi_fi_client_status"];
+          const ss = mockHass.states["sensor.wifi_catcher_wi_fi_client_network_name"];
+          st.state = "Connected";
+          ss.state = data.ssid;
+          st.last_updated = ss.last_updated = new Date().toISOString();
+        } else if (domain === "teltonika_rutos" && service === "delete_sms") {
+          const cnt = mockHass.states["sensor.main_router_sms_count"];
+          mockSmsStore = data.delete_all
+            ? []
+            : mockSmsStore.filter((m) => String(m.id) !== String(data.sms_id));
+          cnt.state = String(mockSmsStore.length);
+          cnt.attributes.message_ids = mockSmsStore.map((m) => m.id);
+          cnt.attributes.latest_id = mockSmsStore[0]?.id ?? null;
+          cnt.attributes.latest_date = mockSmsStore[0]?.date ?? null;
+          cnt.last_updated = new Date().toISOString();
+        } else if (domain === "button" && data.entity_id === "button.main_router_sms_delete_all") {
+          const cnt = mockHass.states["sensor.main_router_sms_count"];
+          mockSmsStore = [];
+          cnt.state = "0";
+          cnt.attributes.message_ids = [];
+          cnt.attributes.latest_id = null;
+          cnt.attributes.latest_date = null;
+          cnt.last_updated = new Date().toISOString();
+        }
+        pushHass();
+      },
+    };
+
+    function addEntity(deviceId, entityId, state, friendlyName, attrs = {}) {
+      mockHass.entities[entityId] = {
+        entity_id: entityId,
+        device_id: deviceId,
+        platform: "teltonika_rutos",
+      };
+      mockHass.states[entityId] = {
+        entity_id: entityId,
+        state: String(state),
+        last_updated: new Date().toISOString(),
+        attributes: { friendly_name: friendlyName, ...attrs },
+      };
+    }
+
+    // ---- Main Router (RUTM50) Entities ----
+    addEntity(devMain, "sensor.main_router_failover_active_wan", "WiFi_Catcher", "Main Router Failover Active WAN", { interface: "wan" });
+    addEntity(devMain, "select.main_router_failover_primary_wan", "WiFi_Catcher", "Main Router Failover Primary WAN", { options: ["WiFi_Catcher", "Starlink", "eSIM", "SIM1", "SIM2"] });
+
+    const mainWans = [
+      [1, "wifi_catcher", "WiFi_Catcher", "wan", "on", "online", "on", "up", "192.168.2.100", "dhcp", hoursAgo(18.4), "192.168.2.1", ["1.1.1.1", "8.8.8.8"]],
+      [2, "starlink", "Starlink", "wan1", "on", "offline", "on", "down", "unknown", "dhcp", "unknown", null, null],
+      [3, "esim", "eSIM", "mob1s3a1e1", "on", "standby", "on", "up", "100.64.22.14", "wwan", hoursAgo(14.2), "100.64.22.1", ["1.1.1.1"]],
+      [4, "sim1", "SIM1", "mob1s1a1", "on", "standby", "on", "up", "10.114.8.42", "wwan", hoursAgo(18.1), "10.114.8.1", ["8.8.8.8"]],
+      [5, "sim2", "SIM2", "mob1s2a1", "off", "disabled", "off", "down", "unknown", "wwan", "unknown", null, null],
+    ];
+    for (const [prio, slug, lbl, iface, foSw, foSt, wSw, wSt, ip, proto, since, gw, dns] of mainWans) {
+      addEntity(devMain, `switch.main_router_failover_${prio}_${slug}`, foSw, `Main Router Failover ${prio} - ${lbl}`, { priority: prio, interface: iface });
+      addEntity(devMain, `sensor.main_router_failover_${prio}_${slug}_status`, foSt, `Main Router Failover ${prio} - ${lbl} Status`, { priority: prio, interface: iface });
+      addEntity(devMain, `switch.main_router_wan_${slug}`, wSw, `Main Router WAN ${lbl}`);
+      addEntity(devMain, `sensor.main_router_wan_${slug}_status`, wSt, `Main Router WAN ${lbl} Status`);
+      addEntity(devMain, `sensor.main_router_wan_${slug}_ip_address`, ip, `Main Router WAN ${lbl} IP Address`, { interface: iface, ...(gw ? { gateway: gw } : {}), ...(dns ? { dns_servers: dns } : {}) });
+      addEntity(devMain, `sensor.main_router_wan_${slug}_protocol`, proto, `Main Router WAN ${lbl} Protocol`);
+      addEntity(devMain, `sensor.main_router_wan_${slug}_connected_since`, since, `Main Router WAN ${lbl} Connected Since`);
+    }
+
+    // Cellular
+    addEntity(devMain, "sensor.main_router_cellular_operator", "EuroTel 5G", "Main Router Cellular Operator");
+    addEntity(devMain, "sensor.main_router_cellular_network_type", "5G NSA", "Main Router Cellular Network Type");
+    addEntity(devMain, "sensor.main_router_cellular_signal_quality", "76", "Main Router Cellular Signal Quality", { unit_of_measurement: "%" });
+    addEntity(devMain, "sensor.main_router_cellular_band", "LTE B3 + n78", "Main Router Cellular Band", { carrier_aggregation: [{ band: "LTE B3" }, { band: "NR n78" }] });
+    addEntity(devMain, "sensor.main_router_cellular_network_registration", "Registered, home", "Main Router Cellular Network Registration");
+    addEntity(devMain, "sensor.main_router_cellular_rsrp", "-84.0", "Main Router Cellular RSRP", { unit_of_measurement: "dBm" });
+    addEntity(devMain, "sensor.main_router_cellular_rsrq", "-9.5", "Main Router Cellular RSRQ", { unit_of_measurement: "dB" });
+    addEntity(devMain, "sensor.main_router_cellular_rssi", "-61.0", "Main Router Cellular RSSI", { unit_of_measurement: "dBm" });
+    addEntity(devMain, "sensor.main_router_cellular_sinr", "16.4", "Main Router Cellular SINR", { unit_of_measurement: "dB" });
+    addEntity(devMain, "sensor.main_router_cellular_modem_temperature", "41.0", "Main Router Cellular Modem Temperature", { unit_of_measurement: "°C" });
+    addEntity(devMain, "sensor.main_router_cellular_download_speed", "148.2", "Main Router Cellular Download Speed", { unit_of_measurement: "Mbit/s" });
+    addEntity(devMain, "sensor.main_router_cellular_upload_speed", "32.6", "Main Router Cellular Upload Speed", { unit_of_measurement: "Mbit/s" });
+    addEntity(devMain, "binary_sensor.main_router_cellular_mobile_data_connected", "on", "Main Router Cellular Mobile Data Connected");
+    addEntity(devMain, "binary_sensor.main_router_cellular_roaming", "off", "Main Router Cellular Roaming");
+    addEntity(devMain, "select.main_router_cellular_active_sim", "SIM1", "Main Router Cellular Active SIM", { options: ["SIM1", "eSIM", "SIM2"] });
+    addEntity(devMain, "sensor.main_router_cellular_active_sim", "SIM1", "Main Router Cellular Active SIM", { apn: "internet", sim_slot: 1 });
+    addEntity(devMain, "select.main_router_cellular_primary_sim", "SIM1", "Main Router Cellular Primary SIM", { options: ["SIM1", "eSIM", "SIM2"] });
+    addEntity(devMain, "select.main_router_cellular_esim_profile", "Global Travel eSIM", "Main Router Cellular eSIM Profile", { options: ["Global Travel eSIM", "Europe Data Pack"] });
+    addEntity(devMain, "switch.main_router_cellular_deny_roaming_esim", "off", "Main Router Cellular Deny Roaming eSIM");
+    addEntity(devMain, "switch.main_router_cellular_deny_roaming_sim1", "on", "Main Router Cellular Deny Roaming SIM1");
+    addEntity(devMain, "switch.main_router_cellular_deny_roaming_sim2", "off", "Main Router Cellular Deny Roaming SIM2");
+    addEntity(devMain, "button.main_router_cellular_reboot_modem", "unknown", "Main Router Cellular Reboot Modem");
+
+    addEntity(devMain, "sensor.main_router_cellular_data_used_today", "245000000", "Main Router Cellular Data Used Today", { unit_of_measurement: "B" });
+    addEntity(devMain, "sensor.main_router_cellular_data_used_yesterday", "610000000", "Main Router Cellular Data Used Yesterday", { unit_of_measurement: "B" });
+    addEntity(devMain, "sensor.main_router_cellular_data_used_this_month", "14800000000", "Main Router Cellular Data Used This Month", { unit_of_measurement: "B" });
+    addEntity(devMain, "sensor.main_router_cellular_data_used_last_month", "18200000000", "Main Router Cellular Data Used Last Month", { unit_of_measurement: "B" });
+
+    addEntity(devMain, "sensor.main_router_cellular_data_used_esim", "1420.0", "Main Router Cellular Data Used eSIM");
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_esim", "10240.0", "Main Router Cellular Data Limit eSIM");
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_used_esim", "13.9", "Main Router Cellular Data Limit Used eSIM", { remaining_mib: 8820.0 });
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_renewal_esim", "2026-07-01T00:00:00Z", "Main Router Cellular Data Limit Renewal eSIM");
+    addEntity(devMain, "binary_sensor.main_router_cellular_data_limit_reached_esim", "off", "Main Router Cellular Data Limit Reached eSIM");
+    addEntity(devMain, "button.main_router_cellular_data_limit_reset_esim", "unknown", "Main Router Cellular Data Limit Reset eSIM");
+
+    addEntity(devMain, "sensor.main_router_cellular_data_used_sim1", "15155.2", "Main Router Cellular Data Used SIM1");
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_sim1", "20480.0", "Main Router Cellular Data Limit SIM1");
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_used_sim1", "74.0", "Main Router Cellular Data Limit Used SIM1", { remaining_mib: 5324.8 });
+    addEntity(devMain, "sensor.main_router_cellular_data_limit_renewal_sim1", "2026-07-05T00:00:00Z", "Main Router Cellular Data Limit Renewal SIM1");
+    addEntity(devMain, "binary_sensor.main_router_cellular_data_limit_reached_sim1", "off", "Main Router Cellular Data Limit Reached SIM1");
+    addEntity(devMain, "button.main_router_cellular_data_limit_reset_sim1", "unknown", "Main Router Cellular Data Limit Reset SIM1");
+
+    // APs, Clients & VPN
+    addEntity(devMain, "switch.main_router_wi_fi_ap_van_main_5_ghz", "on", "Main Router Wi-Fi AP Van_Main (5 GHz)", { ssid: "Van_Main", band: "5 GHz", interface: "ap_main" });
+    addEntity(devMain, "sensor.main_router_wi_fi_ap_van_main_5_ghz_clients", "2", "Main Router Wi-Fi AP Van_Main (5 GHz) Clients", { ssid: "Van_Main", band: "5 GHz", interface: "ap_main" });
+    addEntity(devMain, "switch.main_router_wi_fi_ap_van_iot_2_4_ghz", "on", "Main Router Wi-Fi AP Van_IoT (2.4 GHz)", { ssid: "Van_IoT", band: "2.4 GHz", interface: "ap_iot" });
+    addEntity(devMain, "sensor.main_router_wi_fi_ap_van_iot_2_4_ghz_clients", "1", "Main Router Wi-Fi AP Van_IoT (2.4 GHz) Clients", { ssid: "Van_IoT", band: "2.4 GHz", interface: "ap_iot" });
+    addEntity(devMain, "switch.main_router_wi_fi_ap_van_guest_5_ghz", "off", "Main Router Wi-Fi AP Van_Guest (5 GHz)", { ssid: "Van_Guest", band: "5 GHz", interface: "ap_guest" });
+    addEntity(devMain, "sensor.main_router_wi_fi_ap_van_guest_5_ghz_clients", "0", "Main Router Wi-Fi AP Van_Guest (5 GHz) Clients", { ssid: "Van_Guest", band: "5 GHz", interface: "ap_guest" });
+    addEntity(devMain, "sensor.main_router_network_clients_count", "6", "Main Router Network Clients Count", {
+      wifi_count: 3,
+      wired_count: 3,
+      clients: [
+        { hostname: "MacBook-Pro", ip: "192.168.1.142", mac: "AA:BB:CC:11:22:33", connection: "wifi", ssid: "Van_Main", band: "5 GHz", signal: -48 },
+        { hostname: "Pixel-Phone", ip: "192.168.1.148", mac: "AA:BB:CC:11:22:39", connection: "wifi", ssid: "Van_Main", band: "5 GHz", signal: -54 },
+        { hostname: "esp32-heater", ip: "192.168.1.210", mac: "AA:BB:CC:11:22:77", connection: "wifi", ssid: "Van_IoT", band: "2.4 GHz", signal: -63 },
+        { hostname: "proxmox", ip: "192.168.1.100", mac: "AA:BB:CC:11:22:44", connection: "wired" },
+        { hostname: "homeassistant", ip: "192.168.1.101", mac: "AA:BB:CC:11:22:55", connection: "wired" },
+        { hostname: "nvr-cameras", ip: "192.168.1.109", mac: "AA:BB:CC:11:22:66", connection: "wired" },
+      ],
+    });
+    addEntity(devMain, "switch.main_router_wireguard_home", "on", "Main Router WireGuard Home");
+    addEntity(devMain, "sensor.main_router_wireguard_home_status", "up", "Main Router WireGuard Home Status", { ip_address: "10.8.0.2/24", rx_mb: 142.4, tx_mb: 38.9, latest_handshake: "24s ago" });
+    addEntity(devMain, "button.main_router_wireguard_home_reconnect", "unknown", "Main Router WireGuard Home Reconnect");
+
+    // Firewall
+    addEntity(devMain, "switch.main_router_firewall_port_forward_ha_web", "on", "Main Router Firewall Port Forward HA Web", { proto: "tcp", src_dport: "8123", dest_ip: "192.168.1.101", dest_port: "8123" });
+    addEntity(devMain, "switch.main_router_firewall_rule_enable_https_wan", "off", "Main Router Firewall Rule Enable_HTTPS_WAN", { src: "wan", proto: "tcp", dest_port: "443", target: "ACCEPT" });
+    addEntity(devMain, "switch.main_router_firewall_rule_enable_ssh_wan", "off", "Main Router Firewall Rule Enable_SSH_WAN", { src: "wan", proto: "tcp", dest_port: "22", target: "ACCEPT" });
+
+    // SMS
+    addEntity(devMain, "sensor.main_router_sms_count", "2", "Main Router SMS Count", {
+      message_ids: [12, 11],
+      latest_id: 12,
+      latest_date: "2026-06-20 15:44:37",
+    });
+    addEntity(devMain, "button.main_router_sms_delete_all", "unknown", "Main Router SMS Delete All");
+
+    // GPS
+    addEntity(devMain, "device_tracker.main_router_gps_location", "not_home", "Main Router GPS Location", { latitude: 47.376900, longitude: 8.541700 });
+    addEntity(devMain, "sensor.main_router_gps_fix_status", "3D Fix", "Main Router GPS Fix Status");
+    addEntity(devMain, "sensor.main_router_gps_satellites", "9", "Main Router GPS Satellites");
+    addEntity(devMain, "sensor.main_router_gps_distance_from_home_base", "142.5", "Main Router GPS Distance from Home Base");
+    addEntity(devMain, "sensor.main_router_gps_altitude", "408.2", "Main Router GPS Altitude");
+    addEntity(devMain, "sensor.main_router_gps_speed", "0.0", "Main Router GPS Speed");
+    addEntity(devMain, "sensor.main_router_gps_accuracy", "1.4", "Main Router GPS Accuracy");
+    addEntity(devMain, "sensor.main_router_gps_latitude", "47.376900", "Main Router GPS Latitude");
+    addEntity(devMain, "sensor.main_router_gps_longitude", "8.541700", "Main Router GPS Longitude");
+    addEntity(devMain, "switch.main_router_gps_enabled", "on", "Main Router GPS Enabled");
+    addEntity(devMain, "switch.main_router_gps_auto_update_home_zone", "on", "Main Router GPS Auto-Update Home Zone");
+
+    // System Main Router
+    addEntity(devMain, "sensor.main_router_system_cpu_usage", "4.2", "Main Router System CPU Usage");
+    addEntity(devMain, "sensor.main_router_system_memory_usage", "48.6", "Main Router System Memory Usage");
+    addEntity(devMain, "sensor.main_router_system_flash_usage", "12.4", "Main Router System Flash Usage");
+    addEntity(devMain, "sensor.main_router_system_uptime", hoursAgo(74.5), "Main Router System Uptime");
+    addEntity(devMain, "update.main_router_system_firmware", "off", "Main Router System Firmware", { installed_version: "RUTM_R_00.07.14.2", latest_version: "RUTM_R_00.07.14.2" });
+    addEntity(devMain, "button.main_router_system_reboot_router", "unknown", "Main Router System Reboot Router");
+
+    // ---- Wi-Fi Catcher (RUTM10) Entities ----
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_status", "Connected", "Wi-Fi Catcher Wi-Fi Client Status");
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_network_name", "Campground_WiFi", "Wi-Fi Catcher Wi-Fi Client Network Name", { encryption: "WPA2-PSK" });
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_signal", "-52", "Wi-Fi Catcher Wi-Fi Client Signal");
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_link_speed", "780.0", "Wi-Fi Catcher Wi-Fi Client Link Speed");
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_band", "2.4 + 5 GHz", "Wi-Fi Catcher Wi-Fi Client Band");
+    addEntity(devCatcher, "binary_sensor.wifi_catcher_wi_fi_client_captive_portal_detected", "off", "Wi-Fi Catcher Wi-Fi Client Captive Portal Detected", { wifi_wan_blocked: false });
+    addEntity(devCatcher, "sensor.wifi_catcher_wi_fi_client_captive_portal_url", "None", "Wi-Fi Catcher Wi-Fi Client Captive Portal URL");
+    addEntity(devCatcher, "button.wifi_catcher_wi_fi_scan_networks", "unknown", "Wi-Fi Catcher Wi-Fi Scan Networks");
+    addEntity(devCatcher, "button.wifi_catcher_wi_fi_disconnect", "unknown", "Wi-Fi Catcher Wi-Fi Disconnect");
+    addEntity(devCatcher, "button.wifi_catcher_wi_fi_forget_network", "unknown", "Wi-Fi Catcher Wi-Fi Forget Network");
+    addEntity(devCatcher, "select.wifi_catcher_wi_fi_available_networks", "Campground_WiFi", "Wi-Fi Catcher Wi-Fi Available Networks", {
+      networks: [
+        { ssid: "Campground_WiFi", signal: -52, bands: ["5 GHz", "2.4 GHz"], encryption: "WPA2-PSK" },
+        { ssid: "Campground_Guest", signal: -54, bands: ["5 GHz", "2.4 GHz"], encryption: "Open" },
+        { ssid: "Alpine_Lodge_5G", signal: -61, bands: ["5 GHz", "2.4 GHz"], encryption: "WPA2-PSK" },
+        { ssid: "Marina_Free_WiFi", signal: -68, bands: ["2.4 GHz"], encryption: "Open" },
+        { ssid: "Cafe_Hotspot", signal: -74, bands: ["5 GHz", "2.4 GHz"], encryption: "WPA2-PSK" },
+        { ssid: "RV_Park_North", signal: -79, bands: ["2.4 GHz"], encryption: "WPA2-PSK" },
+        { ssid: "Harbor_WiFi", signal: -84, bands: ["2.4 GHz"], encryption: "Open" },
+        { ssid: "Travel_Stop_24", signal: -89, bands: ["2.4 GHz"], encryption: "WPA2-PSK" },
+      ],
+    });
+    addEntity(devCatcher, "sensor.wifi_catcher_failover_active_wan", "Wi-Fi 5 GHz", "Wi-Fi Catcher Failover Active WAN");
+    addEntity(devCatcher, "select.wifi_catcher_failover_primary_wan", "Wi-Fi 5 GHz", "Wi-Fi Catcher Failover Primary WAN", { options: ["Wi-Fi 5 GHz", "Wi-Fi 2.4 GHz"] });
+    addEntity(devCatcher, "switch.wifi_catcher_wan_wi_fi_5_ghz", "on", "Wi-Fi Catcher WAN Wi-Fi 5 GHz");
+    addEntity(devCatcher, "sensor.wifi_catcher_failover_1_wi_fi_5_ghz_status", "online", "Wi-Fi Catcher Failover 1 - Wi-Fi 5 GHz Status", { priority: 1, band: "5 GHz", interface: "wifi1" });
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_5_ghz_ip_address", "192.168.86.204", "Wi-Fi Catcher WAN Wi-Fi 5 GHz IP Address", { interface: "wifi1" });
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_5_ghz_protocol", "dhcp", "Wi-Fi Catcher WAN Wi-Fi 5 GHz Protocol");
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_5_ghz_connected_since", hoursAgo(18.2), "Wi-Fi Catcher WAN Wi-Fi 5 GHz Connected Since");
+    addEntity(devCatcher, "switch.wifi_catcher_wan_wi_fi_2_4_ghz", "on", "Wi-Fi Catcher WAN Wi-Fi 2.4 GHz");
+    addEntity(devCatcher, "sensor.wifi_catcher_failover_2_wi_fi_2_4_ghz_status", "standby", "Wi-Fi Catcher Failover 2 - Wi-Fi 2.4 GHz Status", { priority: 2, band: "2.4 GHz", interface: "wifi2" });
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_2_4_ghz_ip_address", "192.168.86.203", "Wi-Fi Catcher WAN Wi-Fi 2.4 GHz IP Address", { interface: "wifi2" });
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_2_4_ghz_protocol", "dhcp", "Wi-Fi Catcher WAN Wi-Fi 2.4 GHz Protocol");
+    addEntity(devCatcher, "sensor.wifi_catcher_wan_wi_fi_2_4_ghz_connected_since", hoursAgo(1.2), "Wi-Fi Catcher WAN Wi-Fi 2.4 GHz Connected Since");
+
+    addEntity(devCatcher, "sensor.wifi_catcher_system_cpu_usage", "1.8", "Wi-Fi Catcher System CPU Usage");
+    addEntity(devCatcher, "sensor.wifi_catcher_system_memory_usage", "44.2", "Wi-Fi Catcher System Memory Usage");
+    addEntity(devCatcher, "sensor.wifi_catcher_system_flash_usage", "9.8", "Wi-Fi Catcher System Flash Usage");
+    addEntity(devCatcher, "sensor.wifi_catcher_system_uptime", hoursAgo(74.5), "Wi-Fi Catcher System Uptime");
+    addEntity(devCatcher, "update.wifi_catcher_system_firmware", "off", "Wi-Fi Catcher System Firmware", { installed_version: "RUTM_R_00.07.14.2", latest_version: "RUTM_R_00.07.14.2" });
+    addEntity(devCatcher, "button.wifi_catcher_system_reboot_router", "unknown", "Wi-Fi Catcher System Reboot Router");
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+
+    const cards = [];
+    function mount(colId, tag, cfg) {
+      const el = document.createElement(tag);
+      el.setConfig(cfg);
+      document.getElementById(colId).appendChild(el);
+      cards.push(el);
+    }
+
+    // Navigation stays on the current demo page so clicking Summary tiles smoothly deep-links & highlights cards in place!
+    const selfNav = window.location.pathname + window.location.search;
+    mount("col-1", "rutos-summary-card", { title: "Network Summary", navigation_path: selfNav });
+    mount("col-1", "rutos-wan-failover-card", { device: "Main Router", title: "Internet & Multi-WAN" });
+    mount("col-1", "rutos-clients-card", { device: "Main Router", title: "Wi-Fi & Clients", clients_expanded: false });
+    mount("col-1", "rutos-vpn-card", { device: "Main Router", title: "VPN Tunnels" });
+
+    mount("col-2", "rutos-wifi-client-card", { device: "Wi-Fi Catcher", title: "Wi-Fi Catcher" });
+    mount("col-2", "rutos-gps-card", { device: "Main Router", title: "GPS Telemetry", map_provider: "google" });
+    mount("col-2", "rutos-firewall-card", { device: "Main Router", title: "Firewall" });
+    mount("col-2", "rutos-system-card", { title: "System Health & Maintenance", devices: ["Main Router", "Wi-Fi Catcher"] });
+
+    mount("col-3", "rutos-cellular-card", { device: "Main Router", title: "Cellular, SIMs & Data" });
+    mount("col-3", "rutos-sms-card", { device: "Main Router", title: "SMS Inbox" });
+
+    let snackTimer = null;
+    function showSnackbar(msg, duration = 2800) {
+      const el = document.getElementById("snackbar");
+      el.textContent = msg;
+      el.classList.add("visible");
+      if (snackTimer) clearTimeout(snackTimer);
+      snackTimer = setTimeout(() => el.classList.remove("visible"), duration);
+    }
+
+    window.addEventListener("hass-notification", (e) => {
+      const msg = e.detail?.message || "";
+      if (!msg) return;
+      showSnackbar(msg, e.detail?.duration || 2800);
+      const log = document.getElementById("svc-log");
+      log.innerHTML = `<div>[${new Date().toLocaleTimeString()}] [toast] ${msg}</div>` + log.innerHTML;
+    });
+
+    window.addEventListener("hass-more-info", (e) => {
+      const eid = e.detail?.entityId;
+      if (!eid) return;
+      showSnackbar(`History graph: ${eid}`, 2200);
+      const log = document.getElementById("svc-log");
+      log.innerHTML = `<div>[${new Date().toLocaleTimeString()}] [more-info] ${eid}</div>` + log.innerHTML;
+    });
+
+    window.addEventListener("location-changed", () => {
+      const target = window.__rutosNavTarget?.tags?.[0];
+      if (target) {
+        showSnackbar(`Deep-linked → <${target}>`, 1800);
+      }
+    });
+
+    function pushHass() {
+      const snap = { ...mockHass };
+      for (const c of cards) c.hass = snap;
+    }
+    pushHass();
+
+    function setTheme(dark) {
+      document.body.classList.toggle("dark", Boolean(dark));
+      const btn = document.getElementById("btn-theme");
+      btn.classList.toggle("active", Boolean(dark));
+      btn.textContent = dark ? "Light Mode" : "Dark Mode";
+    }
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      setTheme(!document.body.classList.contains("dark"));
+    });
+
+    document.getElementById("btn-portal").addEventListener("click", (e) => {
+      const bs = mockHass.states["binary_sensor.wifi_catcher_wi_fi_client_captive_portal_detected"];
+      const url = mockHass.states["sensor.wifi_catcher_wi_fi_client_captive_portal_url"];
+      const next = bs.state === "on" ? "off" : "on";
+      bs.state = next;
+      bs.attributes.wifi_wan_blocked = next === "on";
+      url.state = next === "on" ? "https://portal.campground.example/login" : "None";
+      bs.last_updated = url.last_updated = new Date().toISOString();
+      e.target.classList.toggle("active", next === "on");
+      pushHass();
+    });
+
+    document.getElementById("btn-wifi-disc").addEventListener("click", (e) => {
+      const st = mockHass.states["sensor.wifi_catcher_wi_fi_client_status"];
+      const next = st.state === "Connected" ? "Disconnected" : "Connected";
+      st.state = next;
+      st.last_updated = new Date().toISOString();
+      e.target.classList.toggle("active", next !== "Connected");
+      pushHass();
+    });
+
+    document.getElementById("btn-fw").addEventListener("click", (e) => {
+      const fw = mockHass.states["update.main_router_system_firmware"];
+      const next = fw.state === "on" ? "off" : "on";
+      fw.state = next;
+      fw.attributes.latest_version = next === "on" ? "RUTM_R_00.07.15.1" : "RUTM_R_00.07.14.2";
+      fw.last_updated = new Date().toISOString();
+      e.target.classList.toggle("active", next === "on");
+      pushHass();
+    });
+
+    // Listen for Docusaurus parent theme sync messages
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "rutos-theme") {
+        setTheme(e.data.theme === "dark");
+      }
+    });
+
+    // URL query presets (?theme=dark&portal=1&disconnected=1&fw=1)
+    if (params.get("theme") === "dark") setTheme(true);
+    if (params.get("portal") === "1") document.getElementById("btn-portal").click();
+    if (params.get("disconnected") === "1") document.getElementById("btn-wifi-disc").click();
+    if (params.get("fw") === "1") document.getElementById("btn-fw").click();
+  </script>
+</body>
+</html>
